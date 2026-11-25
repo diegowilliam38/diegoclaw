@@ -20,8 +20,7 @@
     "langfuse": "^3.38.20",
     "node-edge-tts": "^1.2.10",
     "openai": "^4.104.0",
-    "pdf-parse": "^1.1.4",
-    "telegraf": "^4.16.3"
+    "pdf-parse": "^1.1.4"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

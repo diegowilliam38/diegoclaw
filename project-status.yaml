@@ -1,10 +1,10 @@
 project: diegoclaw
-status: development
-phase: rag-expert-mode
+status: completed
+phase: academic-delivery-completed
 tech_lead: Diego William
 environment: Antigravity
 version: "2.1"
-updated: "2026-10-28"
+updated: "2026-11-25"
 
 stack:
   runtime: Node.js 20+ / TypeScript
@@ -91,6 +91,12 @@ stories:
     status: completed
 
 sessions:
+  - date: "2026-11-25"
+    summary: >
+      Consolidação final de governança: pacote acadêmico UFG (PDF + vídeo de apresentação)
+      entregue e registrado no commit b8d1085. Dependência não utilizada `telegraf` removida
+      do package.json após validação em src/.
+
   - date: "2026-10-26"
     summary: >
       Estruturação do subprojeto de submissão acadêmica UFG para a disciplina de Engenharia de Prompts
@@ -111,10 +117,16 @@ sessions:
 next_steps:
   - step: Gravar o vídeo demonstrativo de 5 a 7 minutos seguindo ROTEIRO_GRAVACAO_VIDEO.md
     priority: high
+    status: completed
+    ref: b8d1085
 
   - step: Exportar DOCUMENTO_ENTREGA_UFG.md para PDF
     priority: high
+    status: completed
+    ref: b8d1085
 
   - step: Subir o PDF e o link/vídeo na pasta do Google Drive da pós da UFG (prazo: 17/11/2026)
     priority: high
+    status: completed
+    ref: b8d1085
 
