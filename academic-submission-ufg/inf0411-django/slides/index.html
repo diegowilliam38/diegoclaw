@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiegoClaw Web Portal — Apresentação Mira (Pós UFG • INF0411 • Django)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        miraBg: '#05050a',
+                        miraOrange: '#ff904d',
+                        miraNeon: '#ff5e00',
+                        miraCyan: '#00ffa2',
+                        miraBlue: '#38bdf8',
+                        miraCard: 'rgba(18, 22, 34, 0.70)',
+                        miraBorder: 'rgba(255, 255, 255, 0.08)'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <style>
+        :root {
+            --mira-primary: #ff904d;
+            --mira-secondary: #00ffa2;
+            --mira-accent: #38bdf8;
+            --mira-bg: #05050a;
+            --mira-card-bg: rgba(18, 22, 34, 0.72);
+            --mira-card-border: rgba(255, 255, 255, 0.10);
+            --mira-glow: rgba(255, 144, 77, 0.20);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--mira-bg);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(255, 144, 77, 0.14) 0px, transparent 45%),
+                radial-gradient(circle at 90% 90%, rgba(0, 255, 162, 0.10) 0px, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06) 0px, transparent 60%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+        }
+        .slide {
+            scroll-snap-align: start;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+            position: relative;
+        }
+        .glass-card {
+            background: var(--mira-card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--mira-card-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(255, 144, 77, 0.35);
+            box-shadow: 0 30px 60px -15px var(--mira-glow);
+        }
+        .text-gradient-orange {
+            background: linear-gradient(135deg, #ffffff 20%, #ff904d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-cyan {
+            background: linear-gradient(135deg, #ffffff 20%, #00ffa2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-blue {
+            background: linear-gradient(135deg, #ffffff 20%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #mira-progress {
+            position: fixed;
+            top: 0; left: 0;
+            height: 4px; width: 0%;
+            background: linear-gradient(90deg, #ff904d, #00ffa2, #38bdf8, #ff904d);
+            background-size: 300% 100%;
+            animation: mira-shimmer 3s linear infinite;
+            z-index: 9999;
+        }
+        @keyframes mira-shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        #telestrator-canvas {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9990;
+        }
+        #telestrator-canvas.active { pointer-events: auto; cursor: crosshair; }
+    </style>
+</head>
+<body>
+    <div id="mira-progress"></div>
+    <svg id="particles-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0"></svg>
+    <canvas id="telestrator-canvas"></canvas>
+
+    <!-- Floating Controls -->
+    <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2 glass-card px-3 py-2 rounded-full">
+        <button id="btn-draw" title="Telestrator (Desenhar)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="pen-tool" class="w-4 h-4"></i></button>
+        <button id="btn-clear" title="Limpar Desenho" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="eraser" class="w-4 h-4"></i></button>
+        <button id="btn-fullscreen" title="Tela Cheia (F11)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="maximize" class="w-4 h-4"></i></button>
+        <span id="slide-counter" class="text-xs font-mono text-miraOrange px-2">1 / 6</span>
+    </div>
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide" data-slide="1">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-14 relative z-10" data-aos="fade-up">
+            <div class="flex flex-wrap items-center gap-3 mb-6">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraOrange/15 text-miraOrange border border-miraOrange/30">UFG · INF · Pós-Graduação 2026.2</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraCyan/15 text-miraCyan border border-miraCyan/30">INF0411 · Django Web</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraBlue/15 text-miraBlue border border-miraBlue/30">Prazo: 31/01/2027</span>
+            </div>
+            <h1 class="font-display text-4xl md:text-6xl font-black tracking-tight mb-4 text-gradient-orange">
+                DiegoClaw Web Portal
+            </h1>
+            <p class="text-xl md:text-2xl text-slate-300 font-light mb-8">
+                Framework de Desenvolvimento Web (<span class="text-miraCyan font-semibold">Django 5.2</span>) para Consumo de Modelos Treinados de Inteligência Artificial
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-white/10 text-sm">
+                <div><span class="text-slate-400 block">Discente</span><strong class="text-white">Diego William Pereira dos Santos</strong></div>
+                <div><span class="text-slate-400 block">Estratégia</span><strong class="text-miraOrange">Incremental (ePrompt &rarr; Django &rarr; PA)</strong></div>
+                <div><span class="text-slate-400 block">Repositório</span><strong class="text-miraBlue font-mono">diegowilliam38/diegoclaw</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: ESTRATÉGIA INCREMENTAL -->
+    <section class="slide" data-slide="2">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">01 · Visão Evolutiva</span>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-orange">
+                Do Bot Telegram ao Portal Web Multi-Modelo
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-miraOrange font-mono text-xs mb-2">DISCIPLINA 1 · EPROMPT</div>
+                    <h3 class="font-display font-bold text-lg mb-2">Core DiegoClaw</h3>
+                    <p class="text-sm text-slate-300">AgentLoop, RAG Expert Mode, ChromaDB (25.545 chunks), 8 Skills e Bot Telegram.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-miraCyan/10 border border-miraCyan/40">
+                    <div class="text-miraCyan font-mono text-xs mb-2">DISCIPLINA 2 · INF0411 (ATUAL)</div>
+                    <h3 class="font-display font-bold text-lg mb-2">Portal Web Django</h3>
+                    <p class="text-sm text-slate-200">Interface Web para consumo de LLM, Embeddings, Whisper STT, Edge-TTS e Observabilidade.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-miraBlue font-mono text-xs mb-2">PRÓXIMAS · API &rarr; PA</div>
+                    <h3 class="font-display font-bold text-lg mb-2">Projeto Aplicado</h3>
+                    <p class="text-sm text-slate-300">Exposição de APIs, Agentes Multiagentes e Fine-Tuning convergindo no TCC final.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: MODELOS DE IA CONSUMIDOS -->
+    <section class="slide" data-slide="3">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">02 · Consumo de Modelos Treinados</span>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-cyan">
+                Pipeline Multimodal no Django
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5"></i> Inferência LLM + Fallback</h3>
+                    <p class="text-sm text-slate-300"><code>gpt-4o-mini</code> (primário) com fallback automático para <code>deepseek-chat</code> e injeção dinâmica de personas de <code>.agents/skills/</code>.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-miraCyan mb-2 flex items-center gap-2"><i data-lucide="database" class="w-5 h-5"></i> Embeddings &amp; RAG Expert Mode</h3>
+                    <p class="text-sm text-slate-300"><code>text-embedding-3-small</code> + cache local consultando <strong>25.545 chunks</strong> (93 livros) com classificação <code>full</code>, <code>partial</code> e <code>blind_spot</code>.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-miraBlue mb-2 flex items-center gap-2"><i data-lucide="mic" class="w-5 h-5"></i> Speech-to-Text (STT)</h3>
+                    <p class="text-sm text-slate-300">Upload de áudio no navegador transcrito em tempo real via OpenAI <code>whisper-1</code> em português (<code>/chat/audio/</code>).</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="volume-2" class="w-5 h-5"></i> Text-to-Speech (TTS)</h3>
+                    <p class="text-sm text-slate-300">Síntese neural MP3 via Microsoft <code>Edge-TTS</code> (<code>pt-BR-FranciscaNeural</code>) com fallback para OpenAI <code>tts-1</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: ARQUITETURA & ISOLAMENTO -->
+    <section class="slide" data-slide="4">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraBlue">03 · Engenharia de Software</span>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-blue">
+                Isolamento de Bancos &amp; Resiliência Windows
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-white text-base mb-2">BotDatabaseRouter</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li>• <code>default</code> &rarr; <code>data/django.sqlite</code> (Auth, Admin, <code>WebQueryLog</code>)</li>
+                        <li>• <code>bot_db</code> &rarr; <code>data/db.sqlite</code> (<code>BotConversation</code>, <code>BotMessage</code>)</li>
+                        <li>• Migrações bloqueadas em <code>bot_db</code> (zero conflito com o bot Telegram)</li>
+                    </ul>
+                </div>
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <h3 class="font-bold text-white text-base mb-2">ChromaDB Resiliente</h3>
+                    <ul class="space-y-2 text-slate-300">
+                        <li>• Tenta <code>HttpClient(localhost:8002)</code> primeiro</li>
+                        <li>• Fallback transparente para <code>PersistentClient</code> local</li>
+                        <li>• Caminho relativo via <code>os.path.relpath</code> evita erro HNSW em caminhos Windows com acento</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 5: ROTAS E DEMO -->
+    <section class="slide" data-slide="5">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">04 · Interface Web</span>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-orange">
+                Rotas do Portal Django
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-sm">
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/</span> — Dashboard (25.545 chunks, 8 skills, 180 msgs)</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/</span> — Chat RAG Expert Mode + Persona + MP3</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/audio/</span> — Entrada por Voz (Whisper-1)</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/knowledge/</span> — Upload (.pdf/.txt/.docx) + GAPS.md</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/conversations/</span> — Histórico Telegram (read-only)</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/admin/</span> — Django Admin autenticado</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 6: GOVERNANÇA SDD & TESTES -->
+    <section class="slide" data-slide="6">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10 text-center" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">05 · Qualidade &amp; Entrega</span>
+            <h2 class="font-display text-3xl md:text-5xl font-black mt-2 mb-6 text-gradient-cyan">
+                SDD + Testes Automatizados
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-left mb-8">
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-2xl font-display font-bold text-miraOrange">ADR-008</div>
+                    <p class="text-xs text-slate-300 mt-1">Decisão arquitetural + Story-009 &amp; Spec-009 registradas</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-2xl font-display font-bold text-miraCyan">9 / 9 OK</div>
+                    <p class="text-xs text-slate-300 mt-1">Suite <code>manage.py test core</code> validando router, RAG e voz</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-2xl font-display font-bold text-miraBlue">0 Erros</div>
+                    <p class="text-xs text-slate-300 mt-1">Regressão <code>tsc --noEmit</code> intacta no bot Telegram</p>
+                </div>
+            </div>
+            <p class="text-sm text-slate-400 font-mono">DiegoClaw Web Portal · INF0411 UFG · Prazo 31/01/2027</p>
+        </div>
+    </section>
+
+    <script>
+        AOS.init({ duration: 700, once: false });
+        lucide.createIcons();
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const counter = document.getElementById('slide-counter');
+        const progress = document.getElementById('mira-progress');
+
+        function updateProgress() {
+            const scrollTop = window.scrollY;
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
+            progress.style.width = `${pct}%`;
+
+            let current = 1;
+            slides.forEach((s, idx) => {
+                const rect = s.getBoundingClientRect();
+                if (rect.top <= window.innerHeight * 0.45) current = idx + 1;
+            });
+            counter.textContent = `${current} / ${slides.length}`;
+        }
+        window.addEventListener('scroll', updateProgress);
+        updateProgress();
+
+        document.addEventListener('keydown', (e) => {
+            let currentIdx = 0;
+            slides.forEach((s, idx) => {
+                if (s.getBoundingClientRect().top <= window.innerHeight * 0.45) currentIdx = idx;
+            });
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                slides[Math.min(currentIdx + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' });
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                slides[Math.max(currentIdx - 1, 0)].scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // D3 Particle Background
+        (function initParticles() {
+            const svg = d3.select('#particles-bg');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            svg.attr('width', width).attr('height', height);
+            const palette = ['#ff904d', '#00ffa2', '#38bdf8'];
+            const nodes = d3.range(36).map(i => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.35,
+                radius: Math.random() * 2.2 + 1,
+                color: palette[i % palette.length]
+            }));
+            const node = svg.append('g').selectAll('circle').data(nodes).join('circle')
+                .attr('r', d => d.radius).attr('fill', d => d.color).attr('opacity', 0.45);
+            d3.timer(() => {
+                node.attr('cx', d => { d.x = (d.x + d.vx + width) % width; return d.x; })
+                    .attr('cy', d => { d.y = (d.y + d.vy + height) % height; return d.y; });
+            });
+            window.addEventListener('resize', () => svg.attr('width', window.innerWidth).attr('height', window.innerHeight));
+        })();
+
+        // Mira Live Telestrator
+        const canvas = document.getElementById('telestrator-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let telestratorActive = false;
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.strokeStyle = '#ff904d';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        document.getElementById('btn-draw').addEventListener('click', () => {
+            telestratorActive = !telestratorActive;
+            canvas.classList.toggle('active', telestratorActive);
+        });
+        document.getElementById('btn-clear').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        });
+        canvas.addEventListener('mousedown', (e) => { if (!telestratorActive) return; isDrawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY); });
+        canvas.addEventListener('mousemove', (e) => { if (!isDrawing || !telestratorActive) return; ctx.lineTo(e.clientX, e.clientY); ctx.stroke(); });
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+    </script>
+</body>
+</html>
