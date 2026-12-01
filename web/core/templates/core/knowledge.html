@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% block title %}Base de Conhecimento &amp; Gaps — DiegoClaw{% endblock %}
+{% block content %}
+<h1>Base de Conhecimento RAG &amp; Lacunas</h1>
+
+<div class="card">
+  <h3>Status Vetorial (ChromaDB)</h3>
+  <p>Total de chunks indexados: <strong>{{ stats.total_chunks }}</strong> (<span class="badge badge-info">{{ stats.mode }}</span>)</p>
+</div>
+
+<div class="card">
+  <h3>Ingerir Novo Documento (.pdf, .txt, .docx)</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="document">Arquivo</label>
+    <input type="file" name="document" id="document" accept=".pdf,.txt,.docx" required />
+    <button type="submit">Indexar no ChromaDB</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Gaps Pendentes (knowledge/GAPS.md)</h3>
+  {% if gaps %}
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Tópico</th>
+          <th>Severidade</th>
+          <th>Recurso Sugerido</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gap in gaps %}
+          <tr>
+            <td>{{ gap.date }}</td>
+            <td>{{ gap.topic }}</td>
+            <td><span class="badge badge-partial">{{ gap.severity }}</span></td>
+            <td>{{ gap.suggested_resource }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted);">Nenhum gap pendente registrado.</p>
+  {% endif %}
+</div>
+{% endblock %}

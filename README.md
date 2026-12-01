@@ -70,9 +70,23 @@ python chroma_server.py
 # Inicia a ingestão de novas obras (se houver)
 python ingest.py
 
-# Em outro terminal, inicia o Bot
+# Em outro terminal, inicia o Bot Telegram
 npm run dev
+
+# Inicia o Portal Web Django (INF0411)
+start_web_server.bat
+# ou manualmente:
+python web/manage.py migrate
+python web/manage.py runserver 8000
 ```
+
+### 🌐 Portal Web Django (`web/`) — Endpoints
+- `/` — Dashboard do ecossistema (chunks no ChromaDB, skills ativas, conversas Telegram e gaps)
+- `/chat/` — Chat consultivo (RAG Expert Mode + seleção de persona + resposta em áudio via Edge-TTS)
+- `/chat/audio/` — Consulta por áudio (transcrição Whisper STT + síntese Edge-TTS)
+- `/knowledge/` — Upload de `.pdf`, `.txt` e `.docx` para ingestão no ChromaDB + lista de `GAPS.md`
+- `/conversations/` — Histórico somente leitura das conversas do bot Telegram (`data/db.sqlite`)
+- `/admin/` — Painel administrativo Django (`WebQueryLog` em `data/django.sqlite`)
 
 ## 📚 Governança & Spec-Driven Development (SDD)
 Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteração no código `src/` é feita sem spec e story correspondentes em `.agent/stories/`.
@@ -82,16 +96,20 @@ Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteraç
 - **[ADR-002](docs/ADR/ADR-002-rag-expert-mode.md):** RAG Expert Mode — Síntese Consultiva
 - **[ADR-005](docs/ADR/ADR-005-orquestracao-cognitiva-expandida.md):** Orquestração Cognitiva Expandida & Atualização de Personas (93 Obras)
 - **[ADR-006](docs/ADR/ADR-006-academic-submission-ufg.md):** Consolidação e Pacote de Submissão Acadêmica UFG
+- **[ADR-007](docs/ADR/ADR-007-voice-engine-resilience.md):** Resiliência da Engine de Voz (Edge-TTS v7 + OpenAI Fallback)
+- **[ADR-008](docs/ADR/ADR-008-django-web-portal.md):** Portal Web Django para Consumo de Modelos do DiegoClaw (`INF0411`)
 - **[Story-006](.agent/stories/006-cognitive-orchestration-enhancement-story.md):** Especificações da atualização cognitiva e RAG com OCR
-- **[Story-007](.agent/stories/007-academic-submission-ufg-story.md):** Especificações da submissão acadêmica UFG
+- **[Story-007](.agent/stories/007-academic-submission-ufg-story.md):** Especificações da submissão acadêmica UFG (`EPROMPT`)
+- **[Story-009](.agent/stories/009-django-web-portal-story.md):** Especificações do Portal Web Django (`INF0411`)
 
-### 🎓 Submissão Acadêmica — Pós-Graduação UFG (Aviso T4)
-Projeto submetido para a disciplina de **Engenharia de Prompts & Spec-Driven Development (ePrompt)** — **Prof. Sandeco Macedo**:
-- **[Pacote de Submissão Acadêmica](academic-submission-ufg/)**:
+### 🎓 Submissões Acadêmicas — Pós-Graduação UFG
+1. **EPROMPT (Prof. Sandeco Macedo — Prazo 17/11/2026):** Enviado no prazo, aguardando nota — **[Pacote EPROMPT](academic-submission-ufg/)**:
   - [Documento de Entrega Oficial](academic-submission-ufg/DOCUMENTO_ENTREGA_UFG.md) (relatório para PDF)
   - [Monografia Técnica e Didática](academic-submission-ufg/ARTIGO_TECNICO_PROJETO.md) (Do Vibe Coding ao SDD)
   - [Roteiro do Vídeo (5 a 7 min)](academic-submission-ufg/ROTEIRO_GRAVACAO_VIDEO.md)
   - [Apresentação Interativa MIRA](academic-submission-ufg/slides/index.html) (HTML5/CSS3)
+2. **INF0411 — Framework Web / Django (Prazo 31/01/2027):** Em andamento — **[Pacote INF0411](academic-submission-ufg/inf0411-django/)**:
+  - [Documento de Entrega INF0411](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.md) e [PDF Oficial](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.pdf)
 
 ---
 **Projeto desenvolvido no ecossistema AIOS-WORKSPACE sob a GLOBAL RULES V5.13.**

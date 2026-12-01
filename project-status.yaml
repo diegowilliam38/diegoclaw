@@ -1,10 +1,69 @@
 project: diegoclaw
 status: completed
-phase: academic-delivery-completed
+phase: academic-submitted-awaiting-grade
 tech_lead: Diego William
 environment: Antigravity
 version: "2.1"
-updated: "2026-11-25"
+updated: "2026-12-01"
+
+academic_submission:
+  institution: UFG (INF)
+  course: Sistemas e Agentes Inteligentes 4 - Semipresencial (Lato Sensu 2026.2)
+  core_strategy: >
+    Construção incremental do Projeto Aplicado (PA): o DiegoClaw é a base central (EPROMPT)
+    e cada disciplina subsequente acopla uma nova camada até a consolidação final.
+  disciplines:
+    - code: EPROMPT
+      name: Engenharia de Prompts
+      professor: Prof. Sandeco Macedo
+      period: "2026-09-19 a 2026-10-17"
+      deadline: "2026-11-17"
+      submitted_on_time: true
+      status: submitted
+      evaluation: awaiting_grade
+    - code: INF0411
+      name: Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA (Django)
+      task: Trabalho da Disciplina (link ou projeto comprimido)
+      classes_period: "2026-10-24 a 2026-11-28"
+      start_date: "2026-11-28"
+      deadline: "2027-01-31"
+      status: in_progress
+    - code: API
+      name: Construção de APIs para Inteligência Artificial
+      classes_period: "2026-12-05 a 2027-01-16"
+      status: upcoming
+    - code: DAIA
+      name: Desenvolvimento Ágil para Projetos de Inteligência Artificial
+      classes_period: "2027-01-23 a 2027-02-20"
+      status: planned
+    - code: AM
+      name: Aprendizado de Máquina Aplicado a Dados Estruturados
+      classes_period: "2027-02-27 a 2027-03-20"
+      status: planned
+    - code: EGI
+      name: Empreendedorismo e Gestão da Inovação
+      classes_period: "2027-04-03 a 2027-04-24"
+      status: planned
+    - code: LLM
+      name: Modelos de Linguagem de Grande Escala e PLN
+      classes_period: "2027-05-08 a 2027-06-05"
+      status: planned
+    - code: AGENT
+      name: Agentes Inteligentes e Sistemas Multiagentes baseados em LLM
+      classes_period: "2027-06-12 a 2027-07-03"
+      status: planned
+    - code: EAD
+      name: Extração Automática de Dados
+      classes_period: "2027-08-07 a 2027-08-28"
+      status: planned
+    - code: AMLDO
+      name: Técnicas de Ajuste de Modelos de Linguagem para Dados Organizacionais
+      classes_period: "2027-09-11 a 2027-10-02"
+      status: planned
+    - code: PA
+      name: Projeto Aplicado (TCC / Consolidação Final)
+      classes_period: "2027-10-16 a 2027-10-23"
+      status: planned
 
 stack:
   runtime: Node.js 20+ / TypeScript
@@ -71,6 +130,12 @@ decisions:
     status: accepted
     date: "2026-10-28"
 
+  - id: ADR-008
+    title: Portal Web Django para Consumo de Modelos do DiegoClaw (INF0411)
+    file: docs/ADR/ADR-008-django-web-portal.md
+    status: accepted
+    date: "2026-12-01"
+
 stories:
   - id: STORY-006
     title: Cognitive Orchestration Enhancement & Persona Enrichment
@@ -90,7 +155,19 @@ stories:
     spec: .agent/stories/008-voice-engine-resilience-spec.md
     status: completed
 
+  - id: STORY-009
+    title: DiegoClaw Web Portal (Django — INF0411)
+    file: .agent/stories/009-django-web-portal-story.md
+    spec: .agent/stories/009-django-web-portal-spec.md
+    status: completed
+
 sessions:
+  - date: "2026-12-01"
+    summary: >
+      Atualização de status acadêmico: projeto DiegoClaw formalmente remetido dentro do prazo
+      (até 17/11/2026) ao Prof. Sandeco Macedo para avaliação na disciplina de Engenharia de Prompts
+      & Spec-Driven Development (UFG). Aguardando a nota da disciplina.
+
   - date: "2026-11-25"
     summary: >
       Consolidação final de governança: pacote acadêmico UFG (PDF + vídeo de apresentação)
@@ -129,4 +206,12 @@ next_steps:
     priority: high
     status: completed
     ref: b8d1085
+
+  - step: Aguardar nota da disciplina EPROMPT pelo Prof. Sandeco Macedo (UFG)
+    priority: medium
+    status: in_progress
+
+  - step: Planejar e integrar aplicação Web Django ao DiegoClaw para INF0411 (prazo 31/01/2027)
+    priority: high
+    status: in_progress
 

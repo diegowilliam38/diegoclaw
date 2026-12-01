@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}Conversas Telegram — DiegoClaw{% endblock %}
+{% block content %}
+<h1>Histórico do Bot Telegram (Somente Leitura)</h1>
+
+<div class="grid" style="grid-template-columns: 280px 1fr; align-items: start;">
+  <div class="card">
+    <h3>Conversas</h3>
+    {% for conv in conversations %}
+      <div style="padding:0.45rem 0; border-bottom:1px solid var(--border);">
+        <a href="{% url 'core:conversation_detail' conv.id %}" style="color:{% if conv.id == selected_conv_id %}var(--accent){% else %}var(--text){% endif %}; text-decoration:none; font-size:0.88rem;">
+          {{ conv.id|truncatechars:22 }} ({{ conv.provider }})
+        </a>
+      </div>
+    {% empty %}
+      <p style="color:var(--muted);">Nenhuma conversa encontrada.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Mensagens {% if selected_conv_id %}— {{ selected_conv_id }}{% endif %}</h3>
+    {% for msg in selected_messages %}
+      <div style="padding:0.65rem; margin-bottom:0.6rem; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+        <div style="font-size:0.8rem; color:var(--accent); margin-bottom:0.25rem;">
+          {{ msg.role|upper }} · {{ msg.created_at }}
+        </div>
+        <pre>{{ msg.content }}</pre>
+      </div>
+    {% empty %}
+      <p style="color:var(--muted);">Selecione uma conversa para visualizar as mensagens.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard — DiegoClaw{% endblock %}
+{% block content %}
+<h1>Visão Geral do Ecossistema</h1>
+
+<div class="grid">
+  <div class="card">
+    <div class="stat-label">Chunks no ChromaDB</div>
+    <div class="stat-value">{{ stats.total_chunks }}</div>
+    <span class="badge badge-info">Modo: {{ stats.mode }}</span>
+  </div>
+  <div class="card">
+    <div class="stat-label">Skills / Personas</div>
+    <div class="stat-value">{{ skills|length }}</div>
+    <span class="badge badge-info">.agents/skills/</span>
+  </div>
+  <div class="card">
+    <div class="stat-label">Conversas Telegram</div>
+    <div class="stat-value">{{ conv_count }}</div>
+    <span class="badge badge-info">{{ msg_count }} mensagens</span>
+  </div>
+  <div class="card">
+    <div class="stat-label">Gaps Pendentes</div>
+    <div class="stat-value">{{ gaps|length }}</div>
+    <span class="badge badge-partial">knowledge/GAPS.md</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Skills Ativas</h2>
+  <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+    {% for skill in skills %}
+      <span class="badge badge-info" title="{{ skill.description }}">{{ skill.name }}</span>
+    {% empty %}
+      <span style="color:var(--muted);">Nenhuma skill encontrada.</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Últimas Consultas Web</h2>
+  {% if recent_logs %}
+    <table>
+      <thead>
+        <tr>
+          <th>Pergunta</th>
+          <th>Skill</th>
+          <th>Modo</th>
+          <th>Cobertura</th>
+          <th>Modelo</th>
+          <th>Latência</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+          <tr>
+            <td>{{ log.question|truncatechars:70 }}</td>
+            <td>{{ log.skill_name }}</td>
+            <td>{{ log.get_input_mode_display }}</td>
+            <td><span class="badge badge-{{ log.coverage }}">{{ log.coverage }}</span></td>
+            <td>{{ log.model_used }}</td>
+            <td>{{ log.latency_ms }} ms</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--muted);">Nenhuma consulta web registrada ainda. <a href="{% url 'core:chat' %}" style="color:var(--accent);">Iniciar conversa</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

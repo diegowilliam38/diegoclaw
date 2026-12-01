@@ -1,0 +1,14 @@
+# Pacote de Submissão Acadêmica — INF0411 (Django / UFG)
+
+- **Curso:** Pós-Graduação Lato Sensu em Sistemas e Agentes Inteligentes (UFG — INF)
+- **Disciplina:** `INF0411` — Framework de Desenvolvimento Web para Consumo de Modelos Treinados de Inteligência Artificial
+- **Discente:** Diego William Pereira dos Santos
+- **Período das Aulas:** 24/10/2026 a 28/11/2026
+- **Prazo Oficial de Entrega (SIGAA):** **31/01/2027 às 23h59**
+- **Formato Exigido:** Link do repositório ou projeto comprimido (máx. 10 MB)
+- **Repositório GitHub:** https://github.com/diegowilliam38/diegoclaw
+
+## Arquivos desta Pasta
+- [`DOCUMENTO_ENTREGA_INF0411.md`](./DOCUMENTO_ENTREGA_INF0411.md) — Relatório técnico oficial da entrega `INF0411`.
+- [`gerar_pdf_inf0411.html`](./gerar_pdf_inf0411.html) — Template HTML formatado para impressão/exportação em PDF.
+- [`DOCUMENTO_ENTREGA_INF0411.pdf`](./DOCUMENTO_ENTREGA_INF0411.pdf) — Documento PDF final pronto para submissão no SIGAA.

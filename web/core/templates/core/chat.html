@@ -1,0 +1,100 @@
+{% extends "core/base.html" %}
+{% block title %}Chat RAG &amp; Voz — DiegoClaw{% endblock %}
+{% block content %}
+<h1>Chat Consultivo (RAG Expert Mode + Voz)</h1>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+  <div class="card">
+    <h3>Consulta por Texto</h3>
+    <form method="post" action="{% url 'core:chat' %}">
+      {% csrf_token %}
+      <label for="skill_name">Persona / Skill</label>
+      <select name="skill_name" id="skill_name">
+        {% for skill in skills %}
+          <option value="{{ skill.slug }}">{{ skill.name }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="question">Pergunta</label>
+      <textarea name="question" id="question" rows="4" placeholder="Ex.: Como aplicar Spec-Driven Development com RAG?"></textarea>
+
+      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; color:var(--text);">
+        <input type="checkbox" name="enable_tts" {% if enable_tts %}checked{% endif %} style="width:auto; margin:0;" />
+        Gerar resposta em áudio (Edge-TTS)
+      </label>
+
+      <button type="submit">Consultar DiegoClaw</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Consulta por Áudio (Whisper STT + Edge-TTS)</h3>
+    <form method="post" action="{% url 'core:chat_audio' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="audio_skill">Persona / Skill</label>
+      <select name="skill_name" id="audio_skill">
+        {% for skill in skills %}
+          <option value="{{ skill.slug }}">{{ skill.name }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="audio">Arquivo de Áudio (.mp3, .wav, .ogg, .webm)</label>
+      <input type="file" name="audio" id="audio" accept="audio/*" required />
+
+      <button type="submit">Transcrever e Consultar</button>
+    </form>
+  </div>
+</div>
+
+{% if latest_log %}
+  <div class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+      <div>
+        <span class="badge badge-{{ latest_log.coverage }}">Cobertura: {{ latest_log.coverage }}</span>
+        <span class="badge badge-info">Modelo: {{ latest_log.model_used }}</span>
+        <span class="badge badge-info">Skill: {{ latest_log.skill_name }}</span>
+        <span class="badge badge-info">{{ latest_log.latency_ms }} ms</span>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin-top:0;"><strong>Pergunta:</strong> {{ latest_log.question }}</p>
+    <div style="background:var(--bg); padding:1rem; border-radius:8px; border:1px solid var(--border); margin-bottom:0.9rem;">
+      <pre>{{ latest_log.answer }}</pre>
+    </div>
+
+    {% if enable_tts %}
+      <div style="margin-bottom:0.9rem;">
+        <label>Resposta em Voz (Edge-TTS):</label>
+        <audio controls style="width:100%;" src="{% url 'core:chat_tts' latest_log.id %}"></audio>
+      </div>
+    {% else %}
+      <a class="btn" href="{% url 'core:chat_tts' latest_log.id %}" target="_blank">Ouvir Resposta (MP3)</a>
+    {% endif %}
+
+    {% if sources %}
+      <div style="margin-top:1rem;">
+        <strong>Fontes recuperadas do RAG:</strong>
+        <ul>
+          {% for src in sources %}
+            <li>{{ src }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3>Histórico Recente (Web)</h3>
+  {% for item in history %}
+    <div style="padding:0.65rem 0; border-bottom:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+        <strong>{{ item.question|truncatechars:90 }}</strong>
+        <span class="badge badge-{{ item.coverage }}">{{ item.coverage }}</span>
+      </div>
+      <small style="color:var(--muted);">{{ item.skill_name }} · {{ item.model_used }} · {{ item.created_at|date:"d/m/Y H:i" }}</small>
+    </div>
+  {% empty %}
+    <p style="color:var(--muted);">Sem consultas registradas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

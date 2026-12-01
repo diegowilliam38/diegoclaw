@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Entrega INF0411 — DiegoClaw Web Portal (Django)</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 10.5pt;
+      margin: 0;
+    }
+    .header {
+      border-bottom: 3px solid #0284c7;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0 0 4px 0; font-size: 18pt; color: #0f172a; }
+    .subtitle { color: #0284c7; font-weight: 600; font-size: 11pt; }
+    .meta {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 9.8pt;
+    }
+    .meta p { margin: 3px 0; }
+    h2 {
+      color: #0f172a;
+      border-left: 4px solid #0284c7;
+      padding-left: 8px;
+      font-size: 12.5pt;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+    h3 { font-size: 10.8pt; color: #334155; margin-top: 12px; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 9.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #e2e8f0; color: #0f172a; }
+    code {
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 9.2pt;
+    }
+    ul { margin: 6px 0 10px 18px; }
+    li { margin-bottom: 4px; }
+    .footer {
+      margin-top: 22px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.8pt;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="subtitle">UNIVERSIDADE FEDERAL DE GOIÁS (UFG) — INSTITUTO DE INFORMÁTICA (INF)</div>
+    <h1>DiegoClaw Web Portal — Integração Django (INF0411)</h1>
+  </div>
+
+  <div class="meta">
+    <p><strong>Curso:</strong> Especialização em Sistemas e Agentes Inteligentes (Turma 2026.2)</p>
+    <p><strong>Disciplina:</strong> INF0411 — Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA</p>
+    <p><strong>Discente:</strong> Diego William Pereira dos Santos</p>
+    <p><strong>Prazo de Entrega (SIGAA):</strong> 31/01/2027 às 23h59</p>
+    <p><strong>Repositório GitHub:</strong> https://github.com/diegowilliam38/diegoclaw</p>
+  </div>
+
+  <h2>1. Resumo Executivo e Estratégia Incremental</h2>
+  <p>
+    Este trabalho acopla uma camada Web em <strong>Django 5.2</strong> (<code>web/</code>) ao ecossistema
+    <strong>DiegoClaw</strong> — construído na disciplina anterior de Engenharia de Prompts (<code>EPROMPT</code>) —
+    permitindo o consumo de modelos treinados de Inteligência Artificial diretamente pelo navegador, como parte
+    da construção incremental do <strong>Projeto Aplicado (PA)</strong>.
+  </p>
+  <ul>
+    <li><strong>LLMs:</strong> OpenAI <code>gpt-4o-mini</code> (primário) com fallback automático para <code>deepseek-chat</code>.</li>
+    <li><strong>Embeddings &amp; RAG:</strong> <code>text-embedding-3-small</code> + ChromaDB (<code>diegoclaw_knowledge</code>, <strong>25.545 chunks</strong> de 93 obras).</li>
+    <li><strong>Voz Bidirecional:</strong> OpenAI <code>whisper-1</code> (STT) e Microsoft <code>Edge-TTS</code> (<code>pt-BR-FranciscaNeural</code>) com fallback <code>tts-1</code>.</li>
+  </ul>
+
+  <h2>2. Arquitetura Técnica</h2>
+  <h3>2.1 Isolamento de Bancos (<code>BotDatabaseRouter</code>)</h3>
+  <p>
+    O Django utiliza <code>data/django.sqlite</code> (alias <code>default</code>) para autenticação, sessões e
+    <code>WebQueryLog</code>, mantendo <code>data/db.sqlite</code> (alias <code>bot_db</code>) em modo somente leitura
+    para inspecionar conversas e mensagens do bot Telegram sem risco de colisão de schema com <code>@libsql/client</code>.
+  </p>
+
+  <h3>2.2 RAG Expert Mode &amp; Resiliência</h3>
+  <p>
+    O módulo <code>web/core/services/rag_service.py</code> conecta ao ChromaDB via <code>HttpClient</code> (porta 8002)
+    com fallback transparente para <code>PersistentClient</code> usando caminho relativo (<code>os.path.relpath</code>),
+    mitigando falhas de caminhos não-ASCII no leitor HNSW em Windows. Cada resposta classifica a cobertura em
+    <code>full</code> (&ge; 5 evidências), <code>partial</code> (1–4) ou <code>blind_spot</code> (0).
+  </p>
+
+  <h2>3. Endpoints e Funcionalidades</h2>
+  <table>
+    <thead>
+      <tr><th>Rota</th><th>Responsabilidade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Dashboard com métricas (25.545 chunks, 8 skills, conversas Telegram e gaps)</td></tr>
+      <tr><td><code>/chat/</code></td><td>Chat consultivo com RAG Expert Mode, seletor de persona e síntese de voz</td></tr>
+      <tr><td><code>/chat/audio/</code></td><td>Upload de áudio transcrito via Whisper-1 e respondido via RAG + LLM</td></tr>
+      <tr><td><code>/chat/tts/&lt;id&gt;/</code></td><td>Geração sob demanda de áudio MP3 (Edge-TTS / OpenAI TTS)</td></tr>
+      <tr><td><code>/knowledge/</code></td><td>Upload de <code>.pdf</code>, <code>.txt</code> e <code>.docx</code> para o ChromaDB + leitura de <code>GAPS.md</code></td></tr>
+      <tr><td><code>/conversations/</code></td><td>Histórico somente leitura das conversas do Telegram (<code>data/db.sqlite</code>)</td></tr>
+      <tr><td><code>/admin/</code></td><td>Painel administrativo Django protegido por login</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Governança SDD e Validação</h2>
+  <ul>
+    <li><strong>Decisão Arquitetural:</strong> <code>docs/ADR/ADR-008-django-web-portal.md</code></li>
+    <li><strong>Story &amp; Spec:</strong> <code>.agent/stories/009-django-web-portal-story.md</code> e <code>009-django-web-portal-spec.md</code></li>
+    <li><strong>Testes Django (<code>python web/manage.py test core</code>):</strong> 9/9 testes aprovados (router, cobertura RAG, fallback DeepSeek, views texto/STT/TTS).</li>
+    <li><strong>Regressão TypeScript (<code>npm run type-check</code>):</strong> 0 erros no bot Telegram.</li>
+  </ul>
+
+  <div class="footer">
+    DiegoClaw Web Portal — Pós-Graduação UFG (INF0411) · Entrega até 31/01/2027
+  </div>
+</body>
+</html>
