@@ -103,13 +103,13 @@ Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteraç
 - **[Story-009](.agent/stories/009-django-web-portal-story.md):** Especificações do Portal Web Django (`INF0411`)
 
 ### 🎓 Submissões Acadêmicas — Pós-Graduação UFG
-1. **EPROMPT (Prof. Sandeco Macedo — Prazo 17/11/2026):** Enviado no prazo, aguardando nota — **[Pacote EPROMPT](academic-submission-ufg/)**:
-  - [Documento de Entrega Oficial](academic-submission-ufg/DOCUMENTO_ENTREGA_UFG.md) (relatório para PDF)
-  - [Monografia Técnica e Didática](academic-submission-ufg/ARTIGO_TECNICO_PROJETO.md) (Do Vibe Coding ao SDD)
-  - [Roteiro do Vídeo (5 a 7 min)](academic-submission-ufg/ROTEIRO_GRAVACAO_VIDEO.md)
-  - [Apresentação Interativa MIRA](academic-submission-ufg/slides/index.html) (HTML5/CSS3)
-2. **INF0411 — Framework Web / Django (Prazo 31/01/2027):** Em andamento — **[Pacote INF0411](academic-submission-ufg/inf0411-django/)**:
-  - [Documento de Entrega INF0411](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.md) e [PDF Oficial](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.pdf)
+1. **EPROMPT (Prof. Sandeco Macedo — Prazo 17/11/2026):** Enviado no prazo, aguardando nota — **[Pacote EPROMPT](academic-submission-ufg/eprompt/)**:
+  - [Documento de Entrega Oficial](academic-submission-ufg/eprompt/DOCUMENTO_ENTREGA_UFG.md) (relatório para PDF)
+  - [Monografia Técnica e Didática](academic-submission-ufg/eprompt/ARTIGO_TECNICO_PROJETO.md) (Do Vibe Coding ao SDD)
+  - [Roteiro do Vídeo (5 a 7 min)](academic-submission-ufg/eprompt/ROTEIRO_GRAVACAO_VIDEO.md)
+  - [Apresentação Interativa MIRA](academic-submission-ufg/eprompt/slides/index.html) (HTML5/CSS3)
+2. **INF0411 — Framework Web / Django (Prazo 31/01/2027):** Pronto para envio — **[Pacote INF0411](academic-submission-ufg/inf0411-django/)**:
+  - [Documento de Entrega INF0411](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.md), [PDF Oficial](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.pdf) e [Apresentação MIRA](academic-submission-ufg/inf0411-django/slides/index.html)
 
 ---
 **Projeto desenvolvido no ecossistema AIOS-WORKSPACE sob a GLOBAL RULES V5.13.**
