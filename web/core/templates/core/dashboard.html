@@ -1,44 +1,90 @@
 {% extends "core/base.html" %}
-{% block title %}Dashboard — DiegoClaw{% endblock %}
+{% block title %}Dashboard — DiegoClaw Web Portal{% endblock %}
+{% block page_heading %}Visão Geral do Ecossistema{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block content %}
-<h1>Visão Geral do Ecossistema</h1>
+<div class="card" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.24), rgba(249, 115, 22, 0.14)); border-color: rgba(59, 130, 246, 0.32);">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+    <div>
+      <span class="badge badge-info" style="margin-bottom:0.5rem;">Pós-Graduação UFG · INF0411 (Django)</span>
+      <h1 style="margin:0 0 0.35rem 0; font-size:1.65rem;">DiegoClaw — Cockpit de Modelos &amp; RAG</h1>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Orquestração web para consumo de LLMs (GPT-4o-mini / DeepSeek), Embeddings vetoriais e Voz Neural (Whisper + Edge-TTS).
+      </p>
+    </div>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <a href="{% url 'core:chat' %}" class="btn"><i data-lucide="message-square" style="width:16px;height:16px;"></i> Abrir Chat RAG</a>
+      <a href="{% url 'core:knowledge' %}" class="btn btn-ghost"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Ingerir Documento</a>
+    </div>
+  </div>
+</div>
 
 <div class="grid">
-  <div class="card">
-    <div class="stat-label">Chunks no ChromaDB</div>
+  <div class="card kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">Chunks no ChromaDB</span>
+      <div class="kpi-icon"><i data-lucide="database" style="width:18px;height:18px;"></i></div>
+    </div>
     <div class="stat-value">{{ stats.total_chunks }}</div>
-    <span class="badge badge-info">Modo: {{ stats.mode }}</span>
+    <div><span class="badge badge-info">Modo: {{ stats.mode }}</span></div>
   </div>
-  <div class="card">
-    <div class="stat-label">Skills / Personas</div>
+
+  <div class="card kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">Skills / Personas</span>
+      <div class="kpi-icon" style="color:var(--cyan);background:rgba(16,185,129,0.14);"><i data-lucide="cpu" style="width:18px;height:18px;"></i></div>
+    </div>
     <div class="stat-value">{{ skills|length }}</div>
-    <span class="badge badge-info">.agents/skills/</span>
+    <div><span class="badge badge-full">.agents/skills/</span></div>
   </div>
-  <div class="card">
-    <div class="stat-label">Conversas Telegram</div>
+
+  <div class="card kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">Conversas Telegram</span>
+      <div class="kpi-icon" style="color:#38bdf8;background:rgba(56,189,248,0.14);"><i data-lucide="send" style="width:18px;height:18px;"></i></div>
+    </div>
     <div class="stat-value">{{ conv_count }}</div>
-    <span class="badge badge-info">{{ msg_count }} mensagens</span>
+    <div><span class="badge badge-info">{{ msg_count }} mensagens</span></div>
   </div>
-  <div class="card">
-    <div class="stat-label">Gaps Pendentes</div>
+
+  <div class="card kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">Gaps Pendentes</span>
+      <div class="kpi-icon" style="color:var(--amber);background:rgba(245,158,11,0.14);"><i data-lucide="alert-triangle" style="width:18px;height:18px;"></i></div>
+    </div>
     <div class="stat-value">{{ gaps|length }}</div>
-    <span class="badge badge-partial">knowledge/GAPS.md</span>
+    <div><span class="badge badge-partial">knowledge/GAPS.md</span></div>
   </div>
 </div>
 
-<div class="card">
-  <h2>Skills Ativas</h2>
-  <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-    {% for skill in skills %}
-      <span class="badge badge-info" title="{{ skill.description }}">{{ skill.name }}</span>
-    {% empty %}
-      <span style="color:var(--muted);">Nenhuma skill encontrada.</span>
-    {% endfor %}
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+  <div class="card" style="margin-bottom:0;">
+    <h2 style="margin-top:0; font-size:1.15rem;">Skills &amp; Personas Ativas</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.65rem;">
+      {% for skill in skills %}
+        <div style="padding:0.7rem 0.85rem; border-radius:10px; background:var(--bg); border:1px solid var(--border);">
+          <div style="font-weight:600; font-size:0.9rem; color:var(--text);">{{ skill.name }}</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:0.2rem;">{{ skill.description|default:"Persona especialista DiegoClaw"|truncatechars:70 }}</div>
+        </div>
+      {% empty %}
+        <span style="color:var(--muted);">Nenhuma skill encontrada.</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <h2 style="margin-top:0; font-size:1.15rem;">Cobertura RAG (Web)</h2>
+    <div style="height:190px; display:flex; align-items:center; justify-content:center;">
+      <canvas id="coverageChart"></canvas>
+    </div>
   </div>
 </div>
 
-<div class="card">
-  <h2>Últimas Consultas Web</h2>
+<div class="card" style="margin-top:1.25rem;">
+  <h2 style="margin-top:0; font-size:1.15rem;">Últimas Consultas Web</h2>
   {% if recent_logs %}
     <table>
       <thead>
@@ -54,18 +100,48 @@
       <tbody>
         {% for log in recent_logs %}
           <tr>
-            <td>{{ log.question|truncatechars:70 }}</td>
-            <td>{{ log.skill_name }}</td>
+            <td>{{ log.question|truncatechars:75 }}</td>
+            <td class="mono">{{ log.skill_name }}</td>
             <td>{{ log.get_input_mode_display }}</td>
             <td><span class="badge badge-{{ log.coverage }}">{{ log.coverage }}</span></td>
-            <td>{{ log.model_used }}</td>
-            <td>{{ log.latency_ms }} ms</td>
+            <td class="mono">{{ log.model_used }}</td>
+            <td class="mono">{{ log.latency_ms }} ms</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p style="color:var(--muted);">Nenhuma consulta web registrada ainda. <a href="{% url 'core:chat' %}" style="color:var(--accent);">Iniciar conversa</a>.</p>
+    <p style="color:var(--muted);">Nenhuma consulta web registrada ainda. <a href="{% url 'core:chat' %}" style="color:var(--primary);">Iniciar conversa</a>.</p>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const ctx = document.getElementById('coverageChart');
+  if (ctx) {
+    const fullCount = {{ coverage_stats.full|default:0 }};
+    const partialCount = {{ coverage_stats.partial|default:0 }};
+    const blindCount = {{ coverage_stats.blind_spot|default:0 }};
+    const hasData = (fullCount + partialCount + blindCount) > 0;
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: hasData ? ['Full', 'Partial', 'Blind Spot'] : ['Sem consultas'],
+        datasets: [{
+          data: hasData ? [fullCount, partialCount, blindCount] : [1],
+          backgroundColor: hasData ? ['#10b981', '#f59e0b', '#ef4444'] : ['#334155'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } }
+        }
+      }
+    });
+  }
+</script>
 {% endblock %}

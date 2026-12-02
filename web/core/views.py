@@ -23,7 +23,12 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
     skills = list_skills()
     gaps = load_gaps()
     conv_count, msg_count = _safe_bot_counts()
-    recent_logs = WebQueryLog.objects.all()[:6]
+    recent_logs = WebQueryLog.objects.all()[:8]
+    coverage_stats = {
+        'full': WebQueryLog.objects.filter(coverage='full').count(),
+        'partial': WebQueryLog.objects.filter(coverage='partial').count(),
+        'blind_spot': WebQueryLog.objects.filter(coverage='blind_spot').count(),
+    }
 
     return render(request, 'core/dashboard.html', {
         'stats': stats,
@@ -32,6 +37,7 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
         'conv_count': conv_count,
         'msg_count': msg_count,
         'recent_logs': recent_logs,
+        'coverage_stats': coverage_stats,
     })
 
 

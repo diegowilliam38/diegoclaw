@@ -1,132 +1,367 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}DiegoClaw Web Portal{% endblock %}</title>
+  <title>{% block title %}DiegoClaw Web Portal — UFG INF0411{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  {% block extra_head %}{% endblock %}
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #273449;
-      --border: #334155;
+      --bg: #070b14;
+      --bg-elevated: #0d1424;
+      --surface: #111a2e;
+      --surface-alt: #18233c;
+      --border: rgba(148, 163, 184, 0.16);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --green: #22c55e;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #f97316;
+      --cyan: #10b981;
       --amber: #f59e0b;
       --red: #ef4444;
+      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+    html.light {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.9rem 1.5rem;
+      line-height: 1.55;
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
+    }
+    .mono { font-family: 'Fira Code', monospace; }
+    h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.65rem 1.25rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .nav-link:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-link.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    html.dark .nav-link.active { color: #60a5fa; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .ufg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Main Wrapper */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.75rem;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
-    nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    nav a {
+    .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+    .topbar-title { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+    .topbar-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .icon-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
       color: var(--text);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 500;
       text-decoration: none;
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      background: transparent;
-      border: 1px solid transparent;
+      transition: all 0.15s ease;
     }
-    nav a:hover, nav a.active { background: var(--surface-alt); border-color: var(--border); color: var(--accent); }
-    main { max-width: 1120px; margin: 1.5rem auto; padding: 0 1.25rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    main { flex: 1; padding: 1.75rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Grids */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.15rem;
+      border-radius: 14px;
+      padding: 1.25rem;
       margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
     }
-    .stat-value { font-size: 1.9rem; font-weight: 700; color: var(--accent); }
-    .stat-label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-card { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .kpi-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-value { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.15; margin-bottom: 0.45rem; }
+
+    /* Badges */
     .badge {
-      display: inline-block;
-      padding: 0.15rem 0.55rem;
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
     }
-    .badge-full { background: rgba(34, 197, 94, 0.2); color: var(--green); }
-    .badge-partial { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
-    .badge-blind_spot { background: rgba(239, 68, 68, 0.2); color: var(--red); }
-    .badge-info { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
-    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .badge-full { background: rgba(16, 185, 129, 0.16); color: var(--cyan); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-partial { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-blind_spot { background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
+    html.light .badge-info { color: #1e40af; }
+
+    /* Forms */
+    label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-bottom: 0.35rem; }
     input[type="text"], input[type="file"], select, textarea {
       width: 100%;
-      padding: 0.65rem 0.8rem;
+      padding: 0.7rem 0.85rem;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 0.9rem;
       font-family: inherit;
+      font-size: 0.92rem;
     }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
     button, .btn {
-      background: var(--accent-dark);
+      background: var(--primary);
       color: #fff;
       border: none;
-      padding: 0.6rem 1.1rem;
-      border-radius: 8px;
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       text-decoration: none;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.18s ease;
     }
-    button:hover, .btn:hover { background: var(--accent); color: #0f172a; }
+    button:hover, .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: #ea580c; }
+    .btn-ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--primary); background: var(--surface); }
+
+    /* Alerts */
     .alert {
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
       margin-bottom: 1rem;
       border: 1px solid var(--border);
       background: var(--surface-alt);
+      font-size: 0.9rem;
     }
-    .alert-error { border-color: var(--red); color: #fecaca; }
-    .alert-success { border-color: var(--green); color: #bbf7d0; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; margin: 0; }
+    .alert-error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .alert-success { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    html.light .alert-error { color: #b91c1c; }
+    html.light .alert-success { color: #047857; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: var(--surface-alt); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-elevated);
+    }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav-group { flex-direction: row; flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a href="{% url 'core:dashboard' %}" class="brand">DiegoClaw Web Portal</a>
-    <nav>
-      <a href="{% url 'core:dashboard' %}">Dashboard</a>
-      <a href="{% url 'core:chat' %}">Chat RAG &amp; Voz</a>
-      <a href="{% url 'core:knowledge' %}">Base &amp; Gaps</a>
-      <a href="{% url 'core:conversations' %}">Telegram</a>
-      <a href="/admin/">Admin</a>
-    </nav>
-  </header>
-  <main>
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+  <aside class="sidebar">
+    <div>
+      <a href="{% url 'core:dashboard' %}" class="brand-box">
+        <div class="brand-icon"><i data-lucide="bot" style="width:20px;height:20px;"></i></div>
+        <div>
+          <div class="brand-title">DiegoClaw</div>
+          <div class="brand-sub">AI Agent Web Portal</div>
+        </div>
+      </a>
+      <nav class="nav-group">
+        <a href="{% url 'core:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i> Dashboard
+        </a>
+        <a href="{% url 'core:chat' %}" class="nav-link {% if request.resolver_match.url_name == 'chat' or request.resolver_match.url_name == 'chat_audio' %}active{% endif %}">
+          <i data-lucide="message-square-code" style="width:18px;height:18px;"></i> Chat RAG &amp; Voz
+        </a>
+        <a href="{% url 'core:knowledge' %}" class="nav-link {% if request.resolver_match.url_name == 'knowledge' %}active{% endif %}">
+          <i data-lucide="database" style="width:18px;height:18px;"></i> Base &amp; Gaps
+        </a>
+        <a href="{% url 'core:conversations' %}" class="nav-link {% if request.resolver_match.url_name == 'conversations' or request.resolver_match.url_name == 'conversation_detail' %}active{% endif %}">
+          <i data-lucide="send" style="width:18px;height:18px;"></i> Telegram
+        </a>
+        <a href="/admin/" class="nav-link">
+          <i data-lucide="shield-check" style="width:18px;height:18px;"></i> Django Admin
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="ufg-pill">
+        <i data-lucide="graduation-cap" style="width:14px;height:14px;"></i>
+        UFG · INF0411
+      </div>
+      <div>Pós-Graduação em Sistemas e Agentes Inteligentes</div>
+      <div class="mono" style="margin-top:0.25rem;font-size:0.72rem;">Django 5.2 · ChromaDB · LLM</div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title">{% block page_heading %}Painel Executivo{% endblock %}</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" title="Alternar tema Claro/Escuro">
+          <i data-lucide="sun-moon" style="width:15px;height:15px;"></i>
+          <span id="theme-label">Tema</span>
+        </button>
+        <a href="{% url 'core:chat' %}" class="btn" style="padding:0.45rem 0.85rem;font-size:0.82rem;">
+          <i data-lucide="sparkles" style="width:15px;height:15px;"></i> Nova Consulta
+        </a>
+      </div>
+    </header>
+
+    <main>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+      <span><strong>DiegoClaw Web Portal</strong> · Universidade Federal de Goiás (INF0411)</span>
+      <span class="mono">GPT-4o-mini · DeepSeek · Whisper-1 · Edge-TTS</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    (function initTheme() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('diegoclaw_theme');
+      if (saved === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light');
+      }
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isLight = root.classList.toggle('light');
+        root.classList.toggle('dark', !isLight);
+        localStorage.setItem('diegoclaw_theme', isLight ? 'light' : 'dark');
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

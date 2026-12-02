@@ -1,30 +1,29 @@
 {% extends "core/base.html" %}
 {% block title %}Conversas Telegram — DiegoClaw{% endblock %}
+{% block page_heading %}Histórico do Bot Telegram (Somente Leitura){% endblock %}
 {% block content %}
-<h1>Histórico do Bot Telegram (Somente Leitura)</h1>
-
-<div class="grid" style="grid-template-columns: 280px 1fr; align-items: start;">
+<div class="grid" style="grid-template-columns: 300px 1fr; align-items: start;">
   <div class="card">
-    <h3>Conversas</h3>
+    <h3 style="margin-top:0;">Conversas</h3>
     {% for conv in conversations %}
-      <div style="padding:0.45rem 0; border-bottom:1px solid var(--border);">
-        <a href="{% url 'core:conversation_detail' conv.id %}" style="color:{% if conv.id == selected_conv_id %}var(--accent){% else %}var(--text){% endif %}; text-decoration:none; font-size:0.88rem;">
-          {{ conv.id|truncatechars:22 }} ({{ conv.provider }})
-        </a>
-      </div>
+      <a href="{% url 'core:conversation_detail' conv.id %}"
+         style="display:block; padding:0.6rem 0.75rem; margin-bottom:0.4rem; border-radius:8px; text-decoration:none; font-size:0.85rem; border:1px solid var(--border); background:{% if conv.id == selected_conv_id %}rgba(59,130,246,0.16){% else %}var(--bg){% endif %}; color:{% if conv.id == selected_conv_id %}#60a5fa{% else %}var(--text){% endif %};">
+        <div class="mono" style="font-weight:600;">{{ conv.id|truncatechars:22 }}</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Provider: {{ conv.provider }}</div>
+      </a>
     {% empty %}
       <p style="color:var(--muted);">Nenhuma conversa encontrada.</p>
     {% endfor %}
   </div>
 
   <div class="card">
-    <h3>Mensagens {% if selected_conv_id %}— {{ selected_conv_id }}{% endif %}</h3>
+    <h3 style="margin-top:0;">Mensagens {% if selected_conv_id %}— <span class="mono">{{ selected_conv_id }}</span>{% endif %}</h3>
     {% for msg in selected_messages %}
-      <div style="padding:0.65rem; margin-bottom:0.6rem; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
-        <div style="font-size:0.8rem; color:var(--accent); margin-bottom:0.25rem;">
+      <div style="padding:0.8rem 1rem; margin-bottom:0.65rem; border-radius:10px; background:{% if msg.role == 'user' %}rgba(59,130,246,0.10){% else %}var(--bg){% endif %}; border:1px solid var(--border);">
+        <div class="mono" style="font-size:0.76rem; color:{% if msg.role == 'user' %}#60a5fa{% else %}var(--cyan){% endif %}; margin-bottom:0.3rem;">
           {{ msg.role|upper }} · {{ msg.created_at }}
         </div>
-        <pre>{{ msg.content }}</pre>
+        <pre style="white-space:pre-wrap; word-wrap:break-word; font-family:inherit; margin:0; font-size:0.9rem;">{{ msg.content }}</pre>
       </div>
     {% empty %}
       <p style="color:var(--muted);">Selecione uma conversa para visualizar as mensagens.</p>

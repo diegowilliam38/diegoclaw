@@ -1,12 +1,24 @@
 {% extends "core/base.html" %}
 {% block title %}Chat RAG &amp; Voz — DiegoClaw{% endblock %}
-{% block content %}
-<h1>Chat Consultivo (RAG Expert Mode + Voz)</h1>
+{% block page_heading %}Chat Consultivo (RAG Expert Mode + Voz){% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  .markdown-body h1, .markdown-body h2, .markdown-body h3 { margin-top: 0.9rem; margin-bottom: 0.4rem; }
+  .markdown-body p { margin-bottom: 0.6rem; }
+  .markdown-body ul, .markdown-body ol { margin: 0.4rem 0 0.7rem 1.25rem; }
+  .markdown-body code { background: rgba(148,163,184,0.18); padding: 0.1rem 0.35rem; border-radius: 4px; font-family: 'Fira Code', monospace; font-size: 0.85em; }
+  .markdown-body pre { background: #090d16; color: #e2e8f0; padding: 0.85rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--border); }
+</style>
+{% endblock %}
 
-<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+{% block content %}
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));">
   <div class="card">
-    <h3>Consulta por Texto</h3>
-    <form method="post" action="{% url 'core:chat' %}">
+    <h3 style="margin-top:0; display:flex; align-items:center; gap:0.5rem;">
+      <i data-lucide="message-square" style="width:18px;height:18px;color:var(--primary);"></i> Consulta por Texto
+    </h3>
+    <form method="post" action="{% url 'core:chat' %}" id="text-chat-form">
       {% csrf_token %}
       <label for="skill_name">Persona / Skill</label>
       <select name="skill_name" id="skill_name">
@@ -15,21 +27,25 @@
         {% endfor %}
       </select>
 
-      <label for="question">Pergunta</label>
-      <textarea name="question" id="question" rows="4" placeholder="Ex.: Como aplicar Spec-Driven Development com RAG?"></textarea>
+      <label for="question">Pergunta ao DiegoClaw</label>
+      <textarea name="question" id="question" rows="4" placeholder="Ex.: Como aplicar Spec-Driven Development com RAG Expert Mode?"></textarea>
 
-      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; color:var(--text);">
+      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; color:var(--text); cursor:pointer;">
         <input type="checkbox" name="enable_tts" {% if enable_tts %}checked{% endif %} style="width:auto; margin:0;" />
         Gerar resposta em áudio (Edge-TTS)
       </label>
 
-      <button type="submit">Consultar DiegoClaw</button>
+      <button type="submit" id="btn-send-text">
+        <i data-lucide="send" style="width:16px;height:16px;"></i> Consultar DiegoClaw
+      </button>
     </form>
   </div>
 
   <div class="card">
-    <h3>Consulta por Áudio (Whisper STT + Edge-TTS)</h3>
-    <form method="post" action="{% url 'core:chat_audio' %}" enctype="multipart/form-data">
+    <h3 style="margin-top:0; display:flex; align-items:center; gap:0.5rem;">
+      <i data-lucide="mic" style="width:18px;height:18px;color:var(--accent);"></i> Consulta por Voz (Whisper STT + Edge-TTS)
+    </h3>
+    <form method="post" action="{% url 'core:chat_audio' %}" enctype="multipart/form-data" id="audio-chat-form">
       {% csrf_token %}
       <label for="audio_skill">Persona / Skill</label>
       <select name="skill_name" id="audio_skill">
@@ -38,28 +54,46 @@
         {% endfor %}
       </select>
 
-      <label for="audio">Arquivo de Áudio (.mp3, .wav, .ogg, .webm)</label>
+      <div style="padding:0.8rem; border-radius:10px; background:var(--bg); border:1px dashed var(--border); margin-bottom:0.9rem;">
+        <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.55rem;">Gravar direto pelo microfone do navegador:</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="btn-record" class="btn-accent" style="padding:0.45rem 0.9rem; font-size:0.84rem;">
+            <i data-lucide="mic" style="width:15px;height:15px;"></i> Gravar Áudio
+          </button>
+          <span id="record-status" class="mono" style="font-size:0.78rem; color:var(--muted);">Pronto</span>
+        </div>
+      </div>
+
+      <label for="audio">Ou enviar arquivo de áudio (.mp3, .wav, .ogg, .webm)</label>
       <input type="file" name="audio" id="audio" accept="audio/*" required />
 
-      <button type="submit">Transcrever e Consultar</button>
+      <button type="submit">
+        <i data-lucide="audio-waveform" style="width:16px;height:16px;"></i> Transcrever e Consultar
+      </button>
     </form>
   </div>
 </div>
 
 {% if latest_log %}
-  <div class="card">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
-      <div>
+  <div class="card" style="border-color: rgba(59, 130, 246, 0.35);">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
         <span class="badge badge-{{ latest_log.coverage }}">Cobertura: {{ latest_log.coverage }}</span>
-        <span class="badge badge-info">Modelo: {{ latest_log.model_used }}</span>
-        <span class="badge badge-info">Skill: {{ latest_log.skill_name }}</span>
-        <span class="badge badge-info">{{ latest_log.latency_ms }} ms</span>
+        <span class="badge badge-info mono">{{ latest_log.model_used }}</span>
+        <span class="badge badge-info">{{ latest_log.skill_name }}</span>
+        <span class="badge badge-info mono">{{ latest_log.latency_ms }} ms</span>
       </div>
+      <button type="button" id="btn-copy-answer" class="btn-ghost" style="padding:0.35rem 0.75rem; font-size:0.8rem;">
+        <i data-lucide="copy" style="width:14px;height:14px;"></i> Copiar Resposta
+      </button>
     </div>
-    <p style="color:var(--muted); margin-top:0;"><strong>Pergunta:</strong> {{ latest_log.question }}</p>
-    <div style="background:var(--bg); padding:1rem; border-radius:8px; border:1px solid var(--border); margin-bottom:0.9rem;">
-      <pre>{{ latest_log.answer }}</pre>
+
+    <div style="padding:0.65rem 0.85rem; border-radius:8px; background:var(--surface-alt); margin-bottom:0.85rem; font-size:0.9rem;">
+      <strong>Pergunta:</strong> {{ latest_log.question }}
     </div>
+
+    <div id="answer-rendered" class="markdown-body" style="background:var(--bg); padding:1.1rem; border-radius:10px; border:1px solid var(--border); margin-bottom:0.9rem;"></div>
+    <textarea id="answer-raw" style="display:none;">{{ latest_log.answer }}</textarea>
 
     {% if enable_tts %}
       <div style="margin-bottom:0.9rem;">
@@ -67,34 +101,100 @@
         <audio controls style="width:100%;" src="{% url 'core:chat_tts' latest_log.id %}"></audio>
       </div>
     {% else %}
-      <a class="btn" href="{% url 'core:chat_tts' latest_log.id %}" target="_blank">Ouvir Resposta (MP3)</a>
+      <a class="btn btn-ghost" href="{% url 'core:chat_tts' latest_log.id %}" target="_blank">
+        <i data-lucide="volume-2" style="width:16px;height:16px;"></i> Ouvir Resposta (MP3)
+      </a>
     {% endif %}
 
     {% if sources %}
-      <div style="margin-top:1rem;">
-        <strong>Fontes recuperadas do RAG:</strong>
-        <ul>
+      <details style="margin-top:1rem;">
+        <summary style="cursor:pointer; font-weight:600; color:var(--muted);">Fontes recuperadas do RAG ({{ sources|length }})</summary>
+        <ul style="margin-top:0.5rem;">
           {% for src in sources %}
-            <li>{{ src }}</li>
+            <li class="mono" style="font-size:0.84rem;">{{ src }}</li>
           {% endfor %}
         </ul>
-      </div>
+      </details>
     {% endif %}
   </div>
 {% endif %}
 
 <div class="card">
-  <h3>Histórico Recente (Web)</h3>
+  <h3 style="margin-top:0;">Histórico Recente (Web)</h3>
   {% for item in history %}
-    <div style="padding:0.65rem 0; border-bottom:1px solid var(--border);">
-      <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-        <strong>{{ item.question|truncatechars:90 }}</strong>
+    <div style="padding:0.7rem 0; border-bottom:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; gap:0.5rem; align-items:center;">
+        <strong>{{ item.question|truncatechars:95 }}</strong>
         <span class="badge badge-{{ item.coverage }}">{{ item.coverage }}</span>
       </div>
-      <small style="color:var(--muted);">{{ item.skill_name }} · {{ item.model_used }} · {{ item.created_at|date:"d/m/Y H:i" }}</small>
+      <small class="mono" style="color:var(--muted);">{{ item.skill_name }} · {{ item.model_used }} · {{ item.latency_ms }} ms · {{ item.created_at|date:"d/m/Y H:i" }}</small>
     </div>
   {% empty %}
     <p style="color:var(--muted);">Sem consultas registradas.</p>
   {% endfor %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const rawEl = document.getElementById('answer-raw');
+  const renderedEl = document.getElementById('answer-rendered');
+  if (rawEl && renderedEl && typeof marked !== 'undefined') {
+    renderedEl.innerHTML = marked.parse(rawEl.value);
+  }
+  const copyBtn = document.getElementById('btn-copy-answer');
+  if (copyBtn && rawEl) {
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(rawEl.value);
+      copyBtn.textContent = 'Copiado!';
+    });
+  }
+
+  // Loading state on form submit
+  const textForm = document.getElementById('text-chat-form');
+  const sendBtn = document.getElementById('btn-send-text');
+  if (textForm && sendBtn) {
+    textForm.addEventListener('submit', () => {
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Processando RAG + LLM...';
+    });
+  }
+
+  // Browser Microphone Recorder (MediaRecorder API)
+  const recBtn = document.getElementById('btn-record');
+  const recStatus = document.getElementById('record-status');
+  const audioInput = document.getElementById('audio');
+  const audioForm = document.getElementById('audio-chat-form');
+  let mediaRecorder = null;
+  let audioChunks = [];
+
+  if (recBtn && navigator.mediaDevices) {
+    recBtn.addEventListener('click', async () => {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const file = new File([blob], 'gravacao.webm', { type: 'audio/webm' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            audioInput.files = dt.files;
+            recStatus.textContent = 'Enviando áudio...';
+            audioForm.submit();
+          };
+          mediaRecorder.start();
+          recBtn.textContent = 'Parar e Enviar';
+          recStatus.textContent = 'Gravando...';
+        } catch (err) {
+          recStatus.textContent = 'Microfone indisponível';
+        }
+      } else {
+        mediaRecorder.stop();
+      }
+    });
+  }
+</script>
 {% endblock %}
