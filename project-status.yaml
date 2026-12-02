@@ -136,6 +136,12 @@ decisions:
     status: accepted
     date: "2026-12-01"
 
+  - id: ADR-009
+    title: RAG-Fusion, Observabilidade de Tokens, Memória Multi-Turno e Gestão de Gaps
+    file: docs/ADR/ADR-009-web-portal-rag-fusion-observability.md
+    status: accepted
+    date: "2026-12-02"
+
 stories:
   - id: STORY-006
     title: Cognitive Orchestration Enhancement & Persona Enrichment
@@ -159,6 +165,12 @@ stories:
     title: DiegoClaw Web Portal (Django — INF0411)
     file: .agent/stories/009-django-web-portal-story.md
     spec: .agent/stories/009-django-web-portal-spec.md
+    status: completed
+
+  - id: STORY-010
+    title: Web Portal Enhancements (RAG-Fusion, Tokens, Multi-Turn & Gaps)
+    file: .agent/stories/010-web-portal-enhancements-story.md
+    spec: .agent/stories/010-web-portal-enhancements-spec.md
     status: completed
 
 sessions:

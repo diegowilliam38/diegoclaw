@@ -49,7 +49,7 @@ Cada consulta classifica a cobertura vetorial em:
 
 ## 3. Governança (SDD & ADRs) e Verificação
 
-- **ADR-008:** `docs/ADR/ADR-008-django-web-portal.md`
-- **Story & Spec:** `.agent/stories/009-django-web-portal-story.md` e `009-django-web-portal-spec.md`
-- **Testes Automatizados (`python web/manage.py test core`):** 9 testes unitários e de integração aprovados (roteamento de banco, níveis de cobertura RAG, fallback OpenAI → DeepSeek, views e endpoints de áudio STT/TTS).
+- **ADR-008 & ADR-009:** `docs/ADR/ADR-008-django-web-portal.md` e `ADR-009-web-portal-rag-fusion-observability.md`
+- **Stories & Specs:** `.agent/stories/009-django-web-portal-*` e `010-web-portal-enhancements-*`
+- **Testes Automatizados (`python web/manage.py test core`):** 15 testes unitários e de integração aprovados (router, RAG-Fusion, fallback DeepSeek, tokens/custo, memória multi-turno, resolução de gaps, views texto/STT/TTS).
 - **Regressão TypeScript (`npm run type-check`):** 0 erros no core do bot Telegram.

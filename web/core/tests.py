@@ -1,3 +1,5 @@
+from pathlib import Path
+import tempfile
 from unittest.mock import MagicMock, patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -6,8 +8,13 @@ from django.urls import reverse
 
 from diegoclaw_web.db_router import BotDatabaseRouter
 from core.models import WebQueryLog
-from core.services.gaps_service import load_gaps
-from core.services.rag_service import ask_diegoclaw, compute_coverage
+from core.services.gaps_service import load_gaps, resolve_gap
+from core.services.rag_service import (
+    ask_diegoclaw,
+    compute_coverage,
+    estimate_cost,
+    search_knowledge_fusion,
+)
 from core.services.skills_service import list_skills
 
 
@@ -33,9 +40,10 @@ class RagAndServicesTests(TestCase):
         gaps = load_gaps()
         self.assertIsInstance(gaps, list)
 
+    @patch('core.services.rag_service.expand_queries', return_value=['O que é SDD?'])
     @patch('core.services.rag_service.OpenAI')
     @patch('core.services.rag_service.search_knowledge')
-    def test_ask_diegoclaw_falls_back_to_deepseek(self, mock_search, mock_openai):
+    def test_ask_diegoclaw_falls_back_to_deepseek(self, mock_search, mock_openai, _mock_expand):
         mock_search.return_value = {
             'results': [{'text': 'Evidência SDD', 'metadata': {'source': 'SDD.pdf'}}],
             'coverage': 'partial',
@@ -127,3 +135,63 @@ class ViewsTests(TestCase):
     def test_knowledge_and_conversations_views(self, _mock_stats):
         self.assertEqual(self.client.get(reverse('core:knowledge')).status_code, 200)
         self.assertEqual(self.client.get(reverse('core:conversations')).status_code, 200)
+
+    def test_chat_clear_redirects(self):
+        resp = self.client.get(reverse('core:chat_clear'))
+        self.assertEqual(resp.status_code, 302)
+
+    @patch('core.views.resolve_gap', return_value=True)
+    def test_resolve_gap_view(self, mock_resolve):
+        resp = self.client.post(reverse('core:resolve_gap'), {'topic': 'Loop', 'book_name': 'Livro'})
+        self.assertEqual(resp.status_code, 302)
+        mock_resolve.assert_called_once_with('Loop', 'Livro')
+
+
+class EnhancementsTests(TestCase):
+    def test_estimate_cost(self):
+        cost = estimate_cost('gpt-4o-mini', 1000, 500)
+        self.assertGreater(cost, 0.0)
+
+    @patch('core.services.rag_service.expand_queries', return_value=['q1', 'q2'])
+    @patch('core.services.rag_service.search_knowledge')
+    def test_rag_fusion_deduplicates_results(self, mock_search, _mock_expand):
+        mock_search.side_effect = [
+            {'results': [{'text': 'Mesmo trecho', 'metadata': {'source': 'A.pdf'}}], 'mode': 'local'},
+            {
+                'results': [
+                    {'text': 'Mesmo trecho', 'metadata': {'source': 'A.pdf'}},
+                    {'text': 'Novo trecho', 'metadata': {'source': 'B.pdf'}},
+                ],
+                'mode': 'local',
+            },
+        ]
+        res = search_knowledge_fusion('teste')
+        self.assertEqual(len(res['results']), 2)
+        self.assertEqual(res['coverage'], 'partial')
+
+    @patch('core.services.rag_service._call_llm', return_value=('Resposta com contexto', 'gpt-4o-mini', 120, 40))
+    @patch('core.services.rag_service.search_knowledge_fusion', return_value={'results': [], 'coverage': 'blind_spot', 'mode': 'local'})
+    def test_ask_diegoclaw_injects_history(self, _mock_rag, mock_llm):
+        res = ask_diegoclaw('E o próximo passo?', history=[{'question': 'Oi', 'answer': 'Olá'}])
+        sent_messages = mock_llm.call_args[0][0]
+        self.assertEqual(sent_messages[1]['content'], 'Oi')
+        self.assertEqual(sent_messages[2]['content'], 'Olá')
+        self.assertEqual(res['prompt_tokens'], 120)
+        self.assertEqual(res['completion_tokens'], 40)
+
+    def test_resolve_gap_moves_row_to_resolved(self):
+        sample = (
+            '## Gaps Pendentes\n\n'
+            '| Data | Tópico | Severidade | Recurso Sugerido | Contexto |\n'
+            '|------|--------|-----------|-----------------|---------|\n'
+            '| 2026-10-29 | Graph-RAG | high | GraphRAG.pdf | Teste |\n\n'
+            '## Gaps Resolvidos (obras adicionadas)\n\n'
+            '| Data resolução | Tópico | Obra adicionada |\n'
+            '|----------------|--------|----------------|\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'GAPS.md'
+            p.write_text(sample, encoding='utf-8')
+            self.assertTrue(resolve_gap('Graph-RAG', 'GraphRAG.pdf', gaps_path=p))
+            self.assertEqual(len(load_gaps(gaps_path=p)), 0)
+            self.assertIn('GraphRAG.pdf', p.read_text(encoding='utf-8'))

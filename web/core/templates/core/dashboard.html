@@ -76,9 +76,13 @@
   </div>
 
   <div class="card" style="margin-bottom:0;">
-    <h2 style="margin-top:0; font-size:1.15rem;">Cobertura RAG (Web)</h2>
-    <div style="height:190px; display:flex; align-items:center; justify-content:center;">
+    <h2 style="margin-top:0; font-size:1.15rem;">Cobertura RAG &amp; Consumo</h2>
+    <div style="height:165px; display:flex; align-items:center; justify-content:center;">
       <canvas id="coverageChart"></canvas>
+    </div>
+    <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:0.82rem;">
+      <span class="mono">Tokens: <strong>{{ total_tokens }}</strong></span>
+      <span class="mono">Custo est.: <strong>${{ total_cost_usd|floatformat:5 }}</strong></span>
     </div>
   </div>
 </div>

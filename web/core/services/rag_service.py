@@ -1,4 +1,4 @@
-"""RAG Expert Mode + LLM inference service (OpenAI primary + DeepSeek fallback)."""
+"""RAG-Fusion Expert Mode + LLM inference service (OpenAI primary + DeepSeek fallback)."""
 import hashlib
 import json
 import os
@@ -23,6 +23,12 @@ BASE_SYSTEM_PROMPT = (
     '(nunca faça copy-paste literal). Se a cobertura for parcial ou blind_spot, seja transparente sobre a lacuna.'
 )
 
+# USD per 1M tokens (reference rates)
+MODEL_PRICING = {
+    'gpt-4o-mini': (0.15, 0.60),
+    'deepseek-chat': (0.14, 0.28),
+}
+
 
 def compute_coverage(count: int) -> str:
     """Compute RAG coverage level matching `src/utils/rag.ts`."""
@@ -33,11 +39,17 @@ def compute_coverage(count: int) -> str:
     return 'full'
 
 
+def estimate_cost(model_used: str, prompt_tokens: int, completion_tokens: int) -> float:
+    """Estimate USD cost for a completion call."""
+    in_rate, out_rate = MODEL_PRICING.get(model_used, (0.15, 0.60))
+    cost = (prompt_tokens / 1_000_000) * in_rate + (completion_tokens / 1_000_000) * out_rate
+    return round(cost, 6)
+
+
 def get_chroma_collection() -> tuple[Any | None, str]:
     """Connect to ChromaDB via HTTP (:8002) with transparent PersistentClient fallback."""
     abs_db_path = settings.DIEGOCLAW_ROOT / 'chroma_db'
     try:
-        # Use relative path when on the same drive to avoid Windows non-ASCII issues (e.g. "Área de Trabalho") in hnswlib
         db_path = os.path.relpath(abs_db_path, os.getcwd())
     except ValueError:
         db_path = str(abs_db_path)
@@ -131,7 +143,70 @@ def search_knowledge(query: str, n_results: int = 8) -> dict[str, Any]:
         return {'results': [], 'coverage': 'blind_spot', 'mode': mode}
 
 
-def _call_llm(messages: list[dict[str, str]]) -> tuple[str, str]:
+def expand_queries(question: str) -> list[str]:
+    """Generate up to 3 semantic variations for RAG-Fusion (silent fallback to [question])."""
+    api_key = os.environ.get('OPENAI_API_KEY')
+    if not api_key or len(question.strip()) < 8:
+        return [question]
+    try:
+        client = OpenAI(api_key=api_key)
+        resp = client.chat.completions.create(
+            model='gpt-4o-mini',
+            messages=[
+                {
+                    'role': 'system',
+                    'content': 'Gere 2 variações curtas de busca semântica em português para a pergunta abaixo, uma por linha, sem numeração.',
+                },
+                {'role': 'user', 'content': question},
+            ],
+            temperature=0.2,
+            max_tokens=90,
+        )
+        raw = (resp.choices[0].message.content or '').splitlines()
+        variants = [question] + [line.strip('-• ').strip() for line in raw if line.strip()][:2]
+        return list(dict.fromkeys(variants))[:3]
+    except Exception:
+        return [question]
+
+
+def search_knowledge_fusion(query: str, n_results: int = 8) -> dict[str, Any]:
+    """Multi-query RAG-Fusion with deduplication."""
+    queries = expand_queries(query)
+    seen: set[str] = set()
+    merged: list[dict[str, Any]] = []
+    mode = 'offline'
+
+    for q in queries:
+        res = search_knowledge(q, n_results=n_results)
+        mode = res.get('mode', mode)
+        for item in res.get('results', []):
+            sig = hashlib.md5(item['text'].strip()[:200].encode('utf-8', errors='ignore')).hexdigest()
+            if sig not in seen:
+                seen.add(sig)
+                merged.append(item)
+            if len(merged) >= n_results:
+                break
+        if len(merged) >= n_results:
+            break
+
+    return {
+        'results': merged[:n_results],
+        'coverage': compute_coverage(len(merged)),
+        'mode': mode,
+        'queries_used': queries,
+    }
+
+
+def _extract_usage(resp: Any) -> tuple[int, int]:
+    usage = getattr(resp, 'usage', None)
+    if not usage:
+        return 0, 0
+    pt = getattr(usage, 'prompt_tokens', 0)
+    ct = getattr(usage, 'completion_tokens', 0)
+    return (pt if isinstance(pt, int) else 0), (ct if isinstance(ct, int) else 0)
+
+
+def _call_llm(messages: list[dict[str, str]]) -> tuple[str, str, int, int]:
     """Call OpenAI gpt-4o-mini with automatic fallback to DeepSeek."""
     openai_key = os.environ.get('OPENAI_API_KEY')
     if openai_key:
@@ -142,7 +217,8 @@ def _call_llm(messages: list[dict[str, str]]) -> tuple[str, str]:
                 messages=messages,
                 temperature=0.3,
             )
-            return resp.choices[0].message.content or '', 'gpt-4o-mini'
+            pt, ct = _extract_usage(resp)
+            return resp.choices[0].message.content or '', 'gpt-4o-mini', pt, ct
         except Exception as openai_err:
             deepseek_key = os.environ.get('DEEPSEEK_API_KEY')
             if not deepseek_key:
@@ -156,15 +232,20 @@ def _call_llm(messages: list[dict[str, str]]) -> tuple[str, str]:
             messages=messages,
             temperature=0.3,
         )
-        return resp.choices[0].message.content or '', 'deepseek-chat'
+        pt, ct = _extract_usage(resp)
+        return resp.choices[0].message.content or '', 'deepseek-chat', pt, ct
 
     raise RuntimeError('Nenhuma chave de API configurada (OPENAI_API_KEY ou DEEPSEEK_API_KEY).')
 
 
-def ask_diegoclaw(question: str, skill_name: str = 'diegoclaw-assistant') -> dict[str, Any]:
-    """Full RAG Expert Mode pipeline for the Web Portal."""
+def ask_diegoclaw(
+    question: str,
+    skill_name: str = 'diegoclaw-assistant',
+    history: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Full RAG-Fusion Expert Mode pipeline with multi-turn session history."""
     started = time.perf_counter()
-    rag = search_knowledge(question, n_results=8)
+    rag = search_knowledge_fusion(question, n_results=8)
     results = rag['results']
     coverage = rag['coverage']
 
@@ -174,14 +255,17 @@ def ask_diegoclaw(question: str, skill_name: str = 'diegoclaw-assistant') -> dic
         system_parts.append(f'## Persona Ativa ({skill_name})\n{persona[:3000]}')
 
     sources: list[str] = []
+    evidences: list[dict[str, str]] = []
     if results:
         evidence_lines = []
         for idx, item in enumerate(results, start=1):
             meta = item.get('metadata') or {}
-            source_name = meta.get('source') or meta.get('book') or meta.get('filename') or 'Base DiegoClaw'
+            source_name = str(meta.get('source') or meta.get('book') or meta.get('filename') or 'Base DiegoClaw')
             if source_name not in sources:
-                sources.append(str(source_name))
-            evidence_lines.append(f'[{idx}] ({source_name}): {item["text"][:600]}')
+                sources.append(source_name)
+            snippet = item['text'][:600]
+            evidences.append({'source': source_name, 'text': snippet[:320]})
+            evidence_lines.append(f'[{idx}] ({source_name}): {snippet}')
         rag_block = '\n\n'.join(evidence_lines)
         system_parts.append(
             f'## Evidências Recuperadas (Cobertura: {coverage})\n{rag_block}'
@@ -192,19 +276,27 @@ def ask_diegoclaw(question: str, skill_name: str = 'diegoclaw-assistant') -> dic
             'Nenhum trecho relevante foi encontrado na base vetorial. Responda com transparência sobre a lacuna.'
         )
 
-    messages = [
-        {'role': 'system', 'content': '\n\n'.join(system_parts)},
-        {'role': 'user', 'content': question},
-    ]
+    messages: list[dict[str, str]] = [{'role': 'system', 'content': '\n\n'.join(system_parts)}]
+    if history:
+        for turn in history[-4:]:
+            if turn.get('question'):
+                messages.append({'role': 'user', 'content': turn['question']})
+            if turn.get('answer'):
+                messages.append({'role': 'assistant', 'content': turn['answer'][:1200]})
+    messages.append({'role': 'user', 'content': question})
 
-    answer, model_used = _call_llm(messages)
+    answer, model_used, prompt_tokens, completion_tokens = _call_llm(messages)
     latency_ms = int((time.perf_counter() - started) * 1000)
+    cost_usd = estimate_cost(model_used, prompt_tokens, completion_tokens)
 
     return {
         'answer': answer,
         'coverage': coverage,
         'model_used': model_used,
         'sources': sources,
-        'evidences': results[:5],
+        'evidences': evidences[:5],
+        'prompt_tokens': prompt_tokens,
+        'completion_tokens': completion_tokens,
+        'estimated_cost_usd': cost_usd,
         'latency_ms': latency_ms,
     }

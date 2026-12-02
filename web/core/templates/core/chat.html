@@ -35,9 +35,14 @@
         Gerar resposta em áudio (Edge-TTS)
       </label>
 
-      <button type="submit" id="btn-send-text">
-        <i data-lucide="send" style="width:16px;height:16px;"></i> Consultar DiegoClaw
-      </button>
+      <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <button type="submit" id="btn-send-text">
+          <i data-lucide="send" style="width:16px;height:16px;"></i> Consultar DiegoClaw
+        </button>
+        <a href="{% url 'core:chat_clear' %}" class="btn btn-ghost" title="Limpar memória da sessão atual">
+          <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i> Nova Sessão ({{ session_turns }})
+        </a>
+      </div>
     </form>
   </div>
 
@@ -82,6 +87,7 @@
         <span class="badge badge-info mono">{{ latest_log.model_used }}</span>
         <span class="badge badge-info">{{ latest_log.skill_name }}</span>
         <span class="badge badge-info mono">{{ latest_log.latency_ms }} ms</span>
+        <span class="badge badge-info mono">{{ latest_log.prompt_tokens|add:latest_log.completion_tokens }} tokens · ${{ latest_log.estimated_cost_usd|floatformat:5 }}</span>
       </div>
       <button type="button" id="btn-copy-answer" class="btn-ghost" style="padding:0.35rem 0.75rem; font-size:0.8rem;">
         <i data-lucide="copy" style="width:14px;height:14px;"></i> Copiar Resposta
@@ -106,14 +112,25 @@
       </a>
     {% endif %}
 
-    {% if sources %}
+    {% if evidences or sources %}
       <details style="margin-top:1rem;">
-        <summary style="cursor:pointer; font-weight:600; color:var(--muted);">Fontes recuperadas do RAG ({{ sources|length }})</summary>
-        <ul style="margin-top:0.5rem;">
-          {% for src in sources %}
-            <li class="mono" style="font-size:0.84rem;">{{ src }}</li>
-          {% endfor %}
-        </ul>
+        <summary style="cursor:pointer; font-weight:600; color:var(--muted);">Evidências e Fontes RAG-Fusion ({{ sources|length }} obra{{ sources|length|pluralize }})</summary>
+        {% if evidences %}
+          <div style="margin-top:0.6rem; display:grid; gap:0.55rem;">
+            {% for ev in evidences %}
+              <div style="padding:0.6rem 0.8rem; border-radius:8px; background:var(--bg); border:1px solid var(--border); font-size:0.84rem;">
+                <div class="mono" style="color:var(--primary); font-weight:600; margin-bottom:0.2rem;">{{ ev.source }}</div>
+                <div style="color:var(--muted);">{{ ev.text }}...</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <ul style="margin-top:0.5rem;">
+            {% for src in sources %}
+              <li class="mono" style="font-size:0.84rem;">{{ src }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       </details>
     {% endif %}
   </div>

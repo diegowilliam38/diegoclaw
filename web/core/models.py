@@ -15,6 +15,7 @@ class WebQueryLog(models.Model):
         ('audio', 'Áudio (STT)'),
     ]
 
+    session_key = models.CharField(max_length=64, blank=True, default='', db_index=True)
     question = models.TextField()
     skill_name = models.CharField(max_length=100, default='diegoclaw-assistant')
     input_mode = models.CharField(max_length=20, choices=INPUT_MODE_CHOICES, default='text')
@@ -22,6 +23,10 @@ class WebQueryLog(models.Model):
     model_used = models.CharField(max_length=80, default='gpt-4o-mini')
     answer = models.TextField()
     sources_json = models.TextField(default='[]')
+    evidences_json = models.TextField(default='[]')
+    prompt_tokens = models.PositiveIntegerField(default=0)
+    completion_tokens = models.PositiveIntegerField(default=0)
+    estimated_cost_usd = models.FloatField(default=0.0)
     latency_ms = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 

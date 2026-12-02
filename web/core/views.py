@@ -1,10 +1,11 @@
 import json
 from django.contrib import messages
+from django.db.models import Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import BotConversation, BotMessage, WebQueryLog
-from .services.gaps_service import load_gaps
+from .services.gaps_service import load_gaps, resolve_gap
 from .services.ingest_service import ingest_uploaded_file
 from .services.rag_service import ask_diegoclaw, get_knowledge_stats
 from .services.skills_service import list_skills
@@ -18,6 +19,12 @@ def _safe_bot_counts() -> tuple[int, int]:
         return 0, 0
 
 
+def _ensure_session_key(request: HttpRequest) -> str:
+    if not request.session.session_key:
+        request.session.create()
+    return request.session.session_key or ''
+
+
 def dashboard_view(request: HttpRequest) -> HttpResponse:
     stats = get_knowledge_stats()
     skills = list_skills()
@@ -29,6 +36,13 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
         'partial': WebQueryLog.objects.filter(coverage='partial').count(),
         'blind_spot': WebQueryLog.objects.filter(coverage='blind_spot').count(),
     }
+    agg = WebQueryLog.objects.aggregate(
+        total_prompt=Sum('prompt_tokens'),
+        total_completion=Sum('completion_tokens'),
+        total_cost=Sum('estimated_cost_usd'),
+    )
+    total_tokens = (agg.get('total_prompt') or 0) + (agg.get('total_completion') or 0)
+    total_cost_usd = agg.get('total_cost') or 0.0
 
     return render(request, 'core/dashboard.html', {
         'stats': stats,
@@ -38,12 +52,23 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
         'msg_count': msg_count,
         'recent_logs': recent_logs,
         'coverage_stats': coverage_stats,
+        'total_tokens': total_tokens,
+        'total_cost_usd': total_cost_usd,
     })
 
 
-def _run_and_log_query(question: str, skill_name: str, input_mode: str) -> WebQueryLog:
-    result = ask_diegoclaw(question=question, skill_name=skill_name)
+def _run_and_log_query(request: HttpRequest, question: str, skill_name: str, input_mode: str) -> WebQueryLog:
+    session_key = _ensure_session_key(request)
+    past_turns = list(
+        WebQueryLog.objects.filter(session_key=session_key)
+        .order_by('-created_at')[:4]
+        .values('question', 'answer')
+    )
+    past_turns.reverse()
+
+    result = ask_diegoclaw(question=question, skill_name=skill_name, history=past_turns)
     return WebQueryLog.objects.create(
+        session_key=session_key,
         question=question,
         skill_name=skill_name,
         input_mode=input_mode,
@@ -51,14 +76,33 @@ def _run_and_log_query(question: str, skill_name: str, input_mode: str) -> WebQu
         model_used=result['model_used'],
         answer=result['answer'],
         sources_json=json.dumps(result['sources'], ensure_ascii=False),
+        evidences_json=json.dumps(result.get('evidences', []), ensure_ascii=False),
+        prompt_tokens=result.get('prompt_tokens', 0),
+        completion_tokens=result.get('completion_tokens', 0),
+        estimated_cost_usd=result.get('estimated_cost_usd', 0.0),
         latency_ms=result['latency_ms'],
     )
+
+
+def _load_log_context(log: WebQueryLog | None) -> tuple[list[str], list[dict[str, str]]]:
+    if not log:
+        return [], []
+    try:
+        sources = json.loads(log.sources_json)
+    except Exception:
+        sources = []
+    try:
+        evidences = json.loads(log.evidences_json)
+    except Exception:
+        evidences = []
+    return sources, evidences
 
 
 def chat_view(request: HttpRequest) -> HttpResponse:
     skills = list_skills()
     latest_log = None
     sources: list[str] = []
+    evidences: list[dict[str, str]] = []
     enable_tts = False
 
     if request.method == 'POST':
@@ -70,18 +114,22 @@ def chat_view(request: HttpRequest) -> HttpResponse:
             messages.error(request, 'Digite uma pergunta antes de enviar.')
         else:
             try:
-                latest_log = _run_and_log_query(question, skill_name, input_mode='text')
-                sources = json.loads(latest_log.sources_json)
+                latest_log = _run_and_log_query(request, question, skill_name, input_mode='text')
+                sources, evidences = _load_log_context(latest_log)
             except Exception as exc:
                 messages.error(request, f'Erro ao consultar modelos de IA: {exc}')
 
+    session_key = _ensure_session_key(request)
+    session_turns = WebQueryLog.objects.filter(session_key=session_key).count()
     history = WebQueryLog.objects.all()[:10]
     return render(request, 'core/chat.html', {
         'skills': skills,
         'latest_log': latest_log,
         'sources': sources,
+        'evidences': evidences,
         'enable_tts': enable_tts,
         'history': history,
+        'session_turns': session_turns,
     })
 
 
@@ -98,24 +146,35 @@ def chat_audio_view(request: HttpRequest) -> HttpResponse:
     skills = list_skills()
     latest_log = None
     sources: list[str] = []
+    evidences: list[dict[str, str]] = []
     try:
         transcript = transcribe_audio(audio_file, filename=audio_file.name)
         if not transcript:
             messages.error(request, 'Não foi possível identificar fala no áudio enviado.')
         else:
-            latest_log = _run_and_log_query(transcript, skill_name, input_mode='audio')
-            sources = json.loads(latest_log.sources_json)
+            latest_log = _run_and_log_query(request, transcript, skill_name, input_mode='audio')
+            sources, evidences = _load_log_context(latest_log)
     except Exception as exc:
         messages.error(request, f'Erro no processamento de áudio: {exc}')
 
+    session_key = _ensure_session_key(request)
+    session_turns = WebQueryLog.objects.filter(session_key=session_key).count()
     history = WebQueryLog.objects.all()[:10]
     return render(request, 'core/chat.html', {
         'skills': skills,
         'latest_log': latest_log,
         'sources': sources,
+        'evidences': evidences,
         'enable_tts': True,
         'history': history,
+        'session_turns': session_turns,
     })
+
+
+def chat_clear_view(request: HttpRequest) -> HttpResponse:
+    request.session.cycle_key()
+    messages.success(request, 'Nova sessão de conversa iniciada (memória limpa).')
+    return redirect('core:chat')
 
 
 def chat_tts_view(request: HttpRequest, log_id: int) -> HttpResponse:
@@ -149,6 +208,17 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
     stats = get_knowledge_stats()
     gaps = load_gaps()
     return render(request, 'core/knowledge.html', {'stats': stats, 'gaps': gaps})
+
+
+def resolve_gap_view(request: HttpRequest) -> HttpResponse:
+    if request.method == 'POST':
+        topic = (request.POST.get('topic') or '').strip()
+        book_name = (request.POST.get('book_name') or 'Obra adicionada via Web').strip()
+        if topic and resolve_gap(topic, book_name):
+            messages.success(request, f'Gap "{topic}" marcado como resolvido em GAPS.md.')
+        else:
+            messages.error(request, 'Não foi possível localizar o gap informado.')
+    return redirect('core:knowledge')
 
 
 def conversations_view(request: HttpRequest, conv_id: str | None = None) -> HttpResponse:

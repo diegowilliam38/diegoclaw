@@ -213,7 +213,7 @@ Para expor o consumo dos modelos treinados via navegador (disciplina **INF0411**
 
 - **Isolamento de Banco (`BotDatabaseRouter`):** `data/django.sqlite` (`default`) armazena sessões, `/admin/` e `WebQueryLog`; `data/db.sqlite` (`bot_db`) é lido via modelos não gerenciados (`BotConversation`, `BotMessage`) com migrações bloqueadas.
 - **Serviços (`web/core/services/`):**
-  - `rag_service.py`: conexão resiliente ao ChromaDB (`HttpClient` porta `8002` com fallback `PersistentClient` via caminho relativo `os.path.relpath` para evitar falha HNSW em caminhos Windows não-ASCII), cache de embeddings `text-embedding-3-small`, classificação de cobertura (`full`/`partial`/`blind_spot`) e inferência `gpt-4o-mini` com fallback `deepseek-chat`.
+  - `rag_service.py`: conexão resiliente ao ChromaDB (`HttpClient` porta `8002` com fallback `PersistentClient` via caminho relativo `os.path.relpath` para evitar falha HNSW em caminhos Windows não-ASCII), cache de embeddings `text-embedding-3-small`, **RAG-Fusion** (3 variações + deduplicação + trechos citados), memória multi-turno por sessão (`session_key`), observabilidade de tokens/custo e inferência `gpt-4o-mini` com fallback `deepseek-chat`.
   - `voice_service.py`: transcrição `whisper-1` (STT) e síntese MP3 `edge-tts` (`pt-BR-FranciscaNeural`) com fallback OpenAI `tts-1`.
-  - `ingest_service.py`, `skills_service.py`, `gaps_service.py`: ingestão de `.pdf`/`.txt`/`.docx`, leitura de `.agents/skills/*/SKILL.md` e parsing de `knowledge/GAPS.md`.
-- **Rotas:** `/` (Dashboard), `/chat/` (RAG texto), `/chat/audio/` (STT), `/chat/tts/<id>/` (TTS MP3), `/knowledge/` (Upload + Gaps), `/conversations/` (Telegram read-only) e `/admin/`.
+  - `ingest_service.py`, `skills_service.py`, `gaps_service.py`: ingestão de `.pdf`/`.txt`/`.docx`, leitura de `.agents/skills/*/SKILL.md` e leitura/resolução de `knowledge/GAPS.md`.
+- **Rotas:** `/` (Dashboard + Chart.js + Tokens/Custo), `/chat/` (RAG texto + trechos + memória), `/chat/audio/` (STT), `/chat/tts/<id>/` (TTS MP3), `/chat/clear/` (nova sessão), `/knowledge/` (Upload + resolução de Gaps), `/conversations/` (Telegram read-only) e `/admin/`.
