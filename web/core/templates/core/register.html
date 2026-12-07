@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro — DiegoClaw Web Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+    }
+    .accent-bar { width: 42px; height: 4px; background: #0f766e; border-radius: 2px; margin-bottom: 1rem; }
+    .inst { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; }
+    h1 { font-family: 'Outfit', sans-serif; font-size: 1.65rem; margin: 0.35rem 0 0.35rem 0; color: #0f172a; }
+    .sub { font-size: 0.9rem; color: #475569; margin: 0 0 1.4rem 0; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      margin-bottom: 0.9rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    input:focus { outline: 2px solid #0f766e; border-color: transparent; }
+    .helptext { display: block; font-size: 0.76rem; color: #64748b; margin: -0.6rem 0 0.85rem 0; }
+    .errorlist { list-style: none; padding: 0; margin: 0 0 0.65rem 0; color: #b91c1c; font-size: 0.82rem; }
+    button {
+      width: 100%;
+      padding: 0.72rem;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #115e59; }
+    .foot { margin-top: 1.25rem; text-align: center; font-size: 0.85rem; color: #475569; }
+    .foot a { color: #0f766e; font-weight: 600; text-decoration: none; }
+    .foot a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="accent-bar"></div>
+    <div class="inst">UFG · INF0411 · Framework Web</div>
+    <h1>Criar Conta</h1>
+    <p class="sub">Cadastre um usuário para acessar o DiegoClaw Web Portal.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Cadastrar e Entrar</button>
+    </form>
+
+    <div class="foot">
+      Já possui conta? <a href="{% url 'core:login' %}">Fazer login</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -80,13 +80,15 @@ python web/manage.py migrate
 python web/manage.py runserver 8000
 ```
 
-### 🌐 Portal Web Django (`web/`) — Endpoints
+### 🌐 Portal Web Django (`web/`) — Autenticação & Endpoints
+- `/login/`, `/register/`, `/logout/` — Sistema completo de acesso com isolamento de histórico por usuário
 - `/` — Dashboard do ecossistema (chunks no ChromaDB, skills ativas, conversas Telegram e gaps)
-- `/chat/` — Chat consultivo (RAG Expert Mode + seleção de persona + resposta em áudio via Edge-TTS)
-- `/chat/audio/` — Consulta por áudio (transcrição Whisper STT + síntese Edge-TTS)
-- `/knowledge/` — Upload de `.pdf`, `.txt` e `.docx` para ingestão no ChromaDB + lista de `GAPS.md`
+- `/chat/` — Chat consultivo (RAG-Fusion + trechos citados + memória multi-turno + áudio Edge-TTS)
+- `/chat/audio/` — Consulta por áudio (gravação no navegador ou upload → Whisper STT + Edge-TTS)
+- `/knowledge/` — Upload de `.pdf`, `.txt` e `.docx` para ingestão no ChromaDB + resolução de `GAPS.md`
 - `/conversations/` — Histórico somente leitura das conversas do bot Telegram (`data/db.sqlite`)
 - `/admin/` — Painel administrativo Django (`WebQueryLog` em `data/django.sqlite`)
+- **Docker:** `docker compose up --build` sobe o portal na porta `8000`.
 
 ## 📚 Governança & Spec-Driven Development (SDD)
 Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteração no código `src/` é feita sem spec e story correspondentes em `.agent/stories/`.

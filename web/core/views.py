@@ -1,5 +1,8 @@
 import json
 from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db.models import Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,18 +28,50 @@ def _ensure_session_key(request: HttpRequest) -> str:
     return request.session.session_key or ''
 
 
+def login_view(request: HttpRequest) -> HttpResponse:
+    if request.user.is_authenticated:
+        return redirect('core:dashboard')
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.get_user())
+        next_url = request.GET.get('next') or 'core:dashboard'
+        return redirect(next_url)
+    return render(request, 'core/login.html', {'form': form})
+
+
+def register_view(request: HttpRequest) -> HttpResponse:
+    if request.user.is_authenticated:
+        return redirect('core:dashboard')
+    form = UserCreationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, 'Conta criada com sucesso.')
+        return redirect('core:dashboard')
+    return render(request, 'core/register.html', {'form': form})
+
+
+def logout_view(request: HttpRequest) -> HttpResponse:
+    if request.method == 'POST':
+        logout(request)
+    return redirect('core:login')
+
+
+@login_required(login_url='core:login')
 def dashboard_view(request: HttpRequest) -> HttpResponse:
     stats = get_knowledge_stats()
     skills = list_skills()
     gaps = load_gaps()
     conv_count, msg_count = _safe_bot_counts()
-    recent_logs = WebQueryLog.objects.all()[:8]
+
+    user_logs = WebQueryLog.objects.filter(user=request.user)
+    recent_logs = user_logs[:8]
     coverage_stats = {
-        'full': WebQueryLog.objects.filter(coverage='full').count(),
-        'partial': WebQueryLog.objects.filter(coverage='partial').count(),
-        'blind_spot': WebQueryLog.objects.filter(coverage='blind_spot').count(),
+        'full': user_logs.filter(coverage='full').count(),
+        'partial': user_logs.filter(coverage='partial').count(),
+        'blind_spot': user_logs.filter(coverage='blind_spot').count(),
     }
-    agg = WebQueryLog.objects.aggregate(
+    agg = user_logs.aggregate(
         total_prompt=Sum('prompt_tokens'),
         total_completion=Sum('completion_tokens'),
         total_cost=Sum('estimated_cost_usd'),
@@ -60,7 +95,7 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
 def _run_and_log_query(request: HttpRequest, question: str, skill_name: str, input_mode: str) -> WebQueryLog:
     session_key = _ensure_session_key(request)
     past_turns = list(
-        WebQueryLog.objects.filter(session_key=session_key)
+        WebQueryLog.objects.filter(user=request.user, session_key=session_key)
         .order_by('-created_at')[:4]
         .values('question', 'answer')
     )
@@ -68,6 +103,7 @@ def _run_and_log_query(request: HttpRequest, question: str, skill_name: str, inp
 
     result = ask_diegoclaw(question=question, skill_name=skill_name, history=past_turns)
     return WebQueryLog.objects.create(
+        user=request.user,
         session_key=session_key,
         question=question,
         skill_name=skill_name,
@@ -98,6 +134,7 @@ def _load_log_context(log: WebQueryLog | None) -> tuple[list[str], list[dict[str
     return sources, evidences
 
 
+@login_required(login_url='core:login')
 def chat_view(request: HttpRequest) -> HttpResponse:
     skills = list_skills()
     latest_log = None
@@ -120,8 +157,9 @@ def chat_view(request: HttpRequest) -> HttpResponse:
                 messages.error(request, f'Erro ao consultar modelos de IA: {exc}')
 
     session_key = _ensure_session_key(request)
-    session_turns = WebQueryLog.objects.filter(session_key=session_key).count()
-    history = WebQueryLog.objects.all()[:10]
+    user_logs = WebQueryLog.objects.filter(user=request.user)
+    session_turns = user_logs.filter(session_key=session_key).count()
+    history = user_logs[:10]
     return render(request, 'core/chat.html', {
         'skills': skills,
         'latest_log': latest_log,
@@ -133,6 +171,7 @@ def chat_view(request: HttpRequest) -> HttpResponse:
     })
 
 
+@login_required(login_url='core:login')
 def chat_audio_view(request: HttpRequest) -> HttpResponse:
     if request.method != 'POST':
         return redirect('core:chat')
@@ -158,8 +197,9 @@ def chat_audio_view(request: HttpRequest) -> HttpResponse:
         messages.error(request, f'Erro no processamento de áudio: {exc}')
 
     session_key = _ensure_session_key(request)
-    session_turns = WebQueryLog.objects.filter(session_key=session_key).count()
-    history = WebQueryLog.objects.all()[:10]
+    user_logs = WebQueryLog.objects.filter(user=request.user)
+    session_turns = user_logs.filter(session_key=session_key).count()
+    history = user_logs[:10]
     return render(request, 'core/chat.html', {
         'skills': skills,
         'latest_log': latest_log,
@@ -171,14 +211,16 @@ def chat_audio_view(request: HttpRequest) -> HttpResponse:
     })
 
 
+@login_required(login_url='core:login')
 def chat_clear_view(request: HttpRequest) -> HttpResponse:
     request.session.cycle_key()
     messages.success(request, 'Nova sessão de conversa iniciada (memória limpa).')
     return redirect('core:chat')
 
 
+@login_required(login_url='core:login')
 def chat_tts_view(request: HttpRequest, log_id: int) -> HttpResponse:
-    log = get_object_or_404(WebQueryLog, pk=log_id)
+    log = get_object_or_404(WebQueryLog, pk=log_id, user=request.user)
     try:
         audio_bytes = synthesize_speech(log.answer)
     except Exception as exc:
@@ -189,6 +231,7 @@ def chat_tts_view(request: HttpRequest, log_id: int) -> HttpResponse:
     return response
 
 
+@login_required(login_url='core:login')
 def knowledge_view(request: HttpRequest) -> HttpResponse:
     if request.method == 'POST':
         uploaded = request.FILES.get('document')
@@ -210,6 +253,7 @@ def knowledge_view(request: HttpRequest) -> HttpResponse:
     return render(request, 'core/knowledge.html', {'stats': stats, 'gaps': gaps})
 
 
+@login_required(login_url='core:login')
 def resolve_gap_view(request: HttpRequest) -> HttpResponse:
     if request.method == 'POST':
         topic = (request.POST.get('topic') or '').strip()
@@ -221,6 +265,7 @@ def resolve_gap_view(request: HttpRequest) -> HttpResponse:
     return redirect('core:knowledge')
 
 
+@login_required(login_url='core:login')
 def conversations_view(request: HttpRequest, conv_id: str | None = None) -> HttpResponse:
     conversations = []
     selected_messages = []

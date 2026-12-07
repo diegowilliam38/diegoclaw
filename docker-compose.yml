@@ -1,0 +1,14 @@
+services:
+  diegoclaw-web:
+    build: .
+    container_name: diegoclaw-web
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./knowledge:/app/knowledge
+      - ./chroma_db:/app/chroma_db
+      - ./.agents:/app/.agents:ro
+    restart: unless-stopped

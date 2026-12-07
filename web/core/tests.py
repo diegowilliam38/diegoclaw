@@ -2,6 +2,7 @@ from pathlib import Path
 import tempfile
 from unittest.mock import MagicMock, patch
 
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -69,6 +70,11 @@ class RagAndServicesTests(TestCase):
 
 
 class ViewsTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(username='diego', password='StrongPassword123!')
+        self.client.force_login(self.user)
+
     @patch('core.views.get_knowledge_stats', return_value={'total_chunks': 25545, 'mode': 'local'})
     @patch('core.views._safe_bot_counts', return_value=(3, 12))
     def test_dashboard_view(self, _mock_counts, _mock_stats):
@@ -120,6 +126,7 @@ class ViewsTests(TestCase):
     @patch('core.views.synthesize_speech', return_value=b'ID3-mp3-bytes')
     def test_chat_tts_returns_mp3(self, _mock_tts):
         log = WebQueryLog.objects.create(
+            user=self.user,
             question='Teste',
             skill_name='diegoclaw-assistant',
             coverage='full',
@@ -195,3 +202,48 @@ class EnhancementsTests(TestCase):
             self.assertTrue(resolve_gap('Graph-RAG', 'GraphRAG.pdf', gaps_path=p))
             self.assertEqual(len(load_gaps(gaps_path=p)), 0)
             self.assertIn('GraphRAG.pdf', p.read_text(encoding='utf-8'))
+
+
+class AuthAndIsolationTests(TestCase):
+    def test_anonymous_redirects_to_login(self):
+        for name in ('core:dashboard', 'core:chat', 'core:knowledge', 'core:conversations'):
+            resp = self.client.get(reverse(name))
+            self.assertEqual(resp.status_code, 302)
+            self.assertIn('/login/', resp.url)
+
+    def test_register_login_and_logout(self):
+        resp = self.client.post(
+            reverse('core:register'),
+            {
+                'username': 'novo_usuario',
+                'password1': 'ComplexPass987!',
+                'password2': 'ComplexPass987!',
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(get_user_model().objects.filter(username='novo_usuario').exists())
+
+        self.client.post(reverse('core:logout'))
+        resp_anon = self.client.get(reverse('core:dashboard'))
+        self.assertEqual(resp_anon.status_code, 302)
+
+        login_resp = self.client.post(
+            reverse('core:login'),
+            {'username': 'novo_usuario', 'password': 'ComplexPass987!'},
+        )
+        self.assertEqual(login_resp.status_code, 302)
+
+    @patch('core.views.get_knowledge_stats', return_value={'total_chunks': 10, 'mode': 'local'})
+    @patch('core.views._safe_bot_counts', return_value=(0, 0))
+    def test_user_query_isolation(self, _mock_counts, _mock_stats):
+        User = get_user_model()
+        user_a = User.objects.create_user(username='user_a', password='PassUserA123!')
+        user_b = User.objects.create_user(username='user_b', password='PassUserB123!')
+        WebQueryLog.objects.create(
+            user=user_a,
+            question='Pergunta secreta de A',
+            answer='Resposta A',
+        )
+        self.client.force_login(user_b)
+        resp = self.client.get(reverse('core:dashboard'))
+        self.assertNotContains(resp, 'Pergunta secreta de A')

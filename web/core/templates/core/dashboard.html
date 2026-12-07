@@ -1,23 +1,23 @@
 {% extends "core/base.html" %}
-{% block title %}Dashboard — DiegoClaw Web Portal{% endblock %}
+{% block title %}Visão Geral — DiegoClaw Web Portal{% endblock %}
 {% block page_heading %}Visão Geral do Ecossistema{% endblock %}
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="card" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.24), rgba(249, 115, 22, 0.14)); border-color: rgba(59, 130, 246, 0.32);">
+<div class="card" style="border-left: 4px solid var(--primary);">
   <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
     <div>
-      <span class="badge badge-info" style="margin-bottom:0.5rem;">Pós-Graduação UFG · INF0411 (Django)</span>
-      <h1 style="margin:0 0 0.35rem 0; font-size:1.65rem;">DiegoClaw — Cockpit de Modelos &amp; RAG</h1>
-      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-        Orquestração web para consumo de LLMs (GPT-4o-mini / DeepSeek), Embeddings vetoriais e Voz Neural (Whisper + Edge-TTS).
+      <div class="mono" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-bottom:0.25rem;">UFG · INF0411 · FRAMEWORK WEB</div>
+      <h1 style="margin:0 0 0.25rem 0; font-size:1.5rem;">DiegoClaw — Painel de Consumo de Modelos</h1>
+      <p style="margin:0; color:var(--muted); font-size:0.9rem;">
+        Plataforma integrada para inferência LLM, busca semântica RAG-Fusion e processamento de voz bidirecional.
       </p>
     </div>
     <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-      <a href="{% url 'core:chat' %}" class="btn"><i data-lucide="message-square" style="width:16px;height:16px;"></i> Abrir Chat RAG</a>
-      <a href="{% url 'core:knowledge' %}" class="btn btn-ghost"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Ingerir Documento</a>
+      <a href="{% url 'core:chat' %}" class="btn"><i data-lucide="message-square" style="width:15px;height:15px;"></i> Nova Consulta</a>
+      <a href="{% url 'core:knowledge' %}" class="btn btn-ghost"><i data-lucide="upload" style="width:15px;height:15px;"></i> Ingerir Documento</a>
     </div>
   </div>
 </div>
@@ -26,7 +26,7 @@
   <div class="card kpi-card">
     <div class="kpi-head">
       <span class="kpi-label">Chunks no ChromaDB</span>
-      <div class="kpi-icon"><i data-lucide="database" style="width:18px;height:18px;"></i></div>
+      <div class="kpi-icon"><i data-lucide="database" style="width:16px;height:16px;"></i></div>
     </div>
     <div class="stat-value">{{ stats.total_chunks }}</div>
     <div><span class="badge badge-info">Modo: {{ stats.mode }}</span></div>
@@ -34,8 +34,8 @@
 
   <div class="card kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">Skills / Personas</span>
-      <div class="kpi-icon" style="color:var(--cyan);background:rgba(16,185,129,0.14);"><i data-lucide="cpu" style="width:18px;height:18px;"></i></div>
+      <span class="kpi-label">Personas / Skills</span>
+      <div class="kpi-icon"><i data-lucide="cpu" style="width:16px;height:16px;"></i></div>
     </div>
     <div class="stat-value">{{ skills|length }}</div>
     <div><span class="badge badge-full">.agents/skills/</span></div>
@@ -44,7 +44,7 @@
   <div class="card kpi-card">
     <div class="kpi-head">
       <span class="kpi-label">Conversas Telegram</span>
-      <div class="kpi-icon" style="color:#38bdf8;background:rgba(56,189,248,0.14);"><i data-lucide="send" style="width:18px;height:18px;"></i></div>
+      <div class="kpi-icon"><i data-lucide="send" style="width:16px;height:16px;"></i></div>
     </div>
     <div class="stat-value">{{ conv_count }}</div>
     <div><span class="badge badge-info">{{ msg_count }} mensagens</span></div>
@@ -52,8 +52,8 @@
 
   <div class="card kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">Gaps Pendentes</span>
-      <div class="kpi-icon" style="color:var(--amber);background:rgba(245,158,11,0.14);"><i data-lucide="alert-triangle" style="width:18px;height:18px;"></i></div>
+      <span class="kpi-label">Lacunas Pendentes</span>
+      <div class="kpi-icon"><i data-lucide="alert-circle" style="width:16px;height:16px;"></i></div>
     </div>
     <div class="stat-value">{{ gaps|length }}</div>
     <div><span class="badge badge-partial">knowledge/GAPS.md</span></div>
@@ -62,11 +62,11 @@
 
 <div class="grid" style="grid-template-columns: 2fr 1fr;">
   <div class="card" style="margin-bottom:0;">
-    <h2 style="margin-top:0; font-size:1.15rem;">Skills &amp; Personas Ativas</h2>
+    <h2 style="margin-top:0; font-size:1.1rem;">Personas Especialistas</h2>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.65rem;">
       {% for skill in skills %}
-        <div style="padding:0.7rem 0.85rem; border-radius:10px; background:var(--bg); border:1px solid var(--border);">
-          <div style="font-weight:600; font-size:0.9rem; color:var(--text);">{{ skill.name }}</div>
+        <div style="padding:0.7rem 0.85rem; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+          <div style="font-weight:600; font-size:0.88rem; color:var(--text);">{{ skill.name }}</div>
           <div style="font-size:0.78rem; color:var(--muted); margin-top:0.2rem;">{{ skill.description|default:"Persona especialista DiegoClaw"|truncatechars:70 }}</div>
         </div>
       {% empty %}
@@ -76,19 +76,19 @@
   </div>
 
   <div class="card" style="margin-bottom:0;">
-    <h2 style="margin-top:0; font-size:1.15rem;">Cobertura RAG &amp; Consumo</h2>
+    <h2 style="margin-top:0; font-size:1.1rem;">Cobertura RAG &amp; Consumo</h2>
     <div style="height:165px; display:flex; align-items:center; justify-content:center;">
       <canvas id="coverageChart"></canvas>
     </div>
-    <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:0.82rem;">
+    <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:0.8rem;">
       <span class="mono">Tokens: <strong>{{ total_tokens }}</strong></span>
-      <span class="mono">Custo est.: <strong>${{ total_cost_usd|floatformat:5 }}</strong></span>
+      <span class="mono">Custo: <strong>${{ total_cost_usd|floatformat:5 }}</strong></span>
     </div>
   </div>
 </div>
 
 <div class="card" style="margin-top:1.25rem;">
-  <h2 style="margin-top:0; font-size:1.15rem;">Últimas Consultas Web</h2>
+  <h2 style="margin-top:0; font-size:1.1rem;">Suas Consultas Recentes</h2>
   {% if recent_logs %}
     <table>
       <thead>
@@ -115,7 +115,7 @@
       </tbody>
     </table>
   {% else %}
-    <p style="color:var(--muted);">Nenhuma consulta web registrada ainda. <a href="{% url 'core:chat' %}" style="color:var(--primary);">Iniciar conversa</a>.</p>
+    <p style="color:var(--muted);">Nenhuma consulta registrada para este usuário ainda. <a href="{% url 'core:chat' %}" style="color:var(--primary); font-weight:600;">Iniciar consulta</a>.</p>
   {% endif %}
 </div>
 {% endblock %}
@@ -134,7 +134,7 @@
         labels: hasData ? ['Full', 'Partial', 'Blind Spot'] : ['Sem consultas'],
         datasets: [{
           data: hasData ? [fullCount, partialCount, blindCount] : [1],
-          backgroundColor: hasData ? ['#10b981', '#f59e0b', '#ef4444'] : ['#334155'],
+          backgroundColor: hasData ? ['#0f766e', '#b45309', '#b91c1c'] : ['#cbd5e1'],
           borderWidth: 0
         }]
       },
@@ -142,7 +142,7 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } }
+          legend: { position: 'bottom', labels: { color: '#64748b', boxWidth: 12 } }
         }
       }
     });

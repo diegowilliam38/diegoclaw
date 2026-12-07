@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -15,6 +16,13 @@ class WebQueryLog(models.Model):
         ('audio', 'Áudio (STT)'),
     ]
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name='web_queries',
+    )
     session_key = models.CharField(max_length=64, blank=True, default='', db_index=True)
     question = models.TextField()
     skill_name = models.CharField(max_length=100, default='diegoclaw-assistant')

@@ -3,43 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trabalho INF0411 (Django) - DiegoClaw - Aluno Diego William</title>
+    <title>Entrega INF0411 — DiegoClaw Web Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
     <style>
-        @page {
-            size: A4;
-            margin: 18mm 16mm 18mm 16mm;
-        }
-
-        :root {
-            --primary: #0f172a;
-            --accent: #ea580c;
-            --accent-light: #fff7ed;
-            --accent-cyan: #0284c7;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --bg-card: #f8fafc;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        @page { size: A4; margin: 20mm 22mm; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--text-main);
+            color: #0f172a;
             background: #ffffff;
-            line-height: 1.55;
-            font-size: 10pt;
+            line-height: 1.6;
+            font-size: 10.2pt;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-
         .no-print-banner {
             background: #0f172a;
             color: #ffffff;
@@ -48,240 +27,79 @@
             align-items: center;
             justify-content: space-between;
             font-size: 13px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
         .btn-print {
-            background: #ea580c;
+            background: #0f766e;
             color: #ffffff;
             border: none;
             padding: 8px 18px;
             border-radius: 6px;
             font-weight: 600;
             cursor: pointer;
-            font-size: 13px;
-            transition: all 0.2s ease;
         }
-        .btn-print:hover { background: #c2410c; }
-
-        @media print {
-            .no-print-banner { display: none !important; }
-            body { padding: 0; }
-            .page-break { page-break-before: always; }
-        }
-
-        .container {
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 24px 20px;
-        }
-
-        .inst-header {
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-        }
-        .inst-title h2 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 15pt;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.02em;
-        }
-        .inst-title h3 {
-            font-size: 10.5pt;
-            font-weight: 600;
-            color: var(--accent);
-        }
-        .inst-title p {
-            font-size: 8.5pt;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-        .tag-t4 {
-            background: var(--accent-light);
-            color: var(--accent);
-            border: 1px solid rgba(234, 88, 12, 0.3);
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-size: 8pt;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .project-hero { margin-bottom: 16px; }
-        .project-hero h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 20pt;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 4px;
-        }
-        .project-hero p { color: var(--text-muted); font-size: 10pt; }
-
-        .meta-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--accent);
-            border-radius: 8px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            font-size: 9.2pt;
-        }
-        .meta-item strong { color: var(--primary); }
-
-        h2.section-title {
-            font-family: 'Outfit', sans-serif;
-            font-size: 12.5pt;
-            font-weight: 700;
-            color: var(--primary);
-            border-left: 4px solid var(--accent);
-            padding-left: 10px;
-            margin: 18px 0 8px 0;
-        }
-
-        p { margin-bottom: 8px; }
-        ul { margin: 6px 0 10px 20px; }
-        li { margin-bottom: 4px; }
-
-        code {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 8.8pt;
-            background: #f1f5f9;
-            padding: 1px 5px;
-            border-radius: 4px;
-            color: #0f172a;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 10px 0 14px 0;
-            font-size: 9.2pt;
-        }
-        th, td {
-            border: 1px solid var(--border);
-            padding: 7px 9px;
-            text-align: left;
-        }
-        th {
-            background: var(--primary);
-            color: #ffffff;
-            font-weight: 600;
-        }
-        tr:nth-child(even) td { background: var(--bg-card); }
-
-        .callout {
-            background: var(--accent-light);
-            border: 1px solid rgba(234, 88, 12, 0.25);
-            border-left: 4px solid var(--accent);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin: 12px 0;
-            font-size: 9.5pt;
-        }
-
-        .doc-footer {
-            margin-top: 24px;
-            padding-top: 10px;
-            border-top: 1px solid var(--border);
-            font-size: 8.5pt;
-            color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
-        }
+        @media print { .no-print-banner { display: none !important; } }
+        .page { max-width: 740px; margin: 0 auto; padding: 36px 24px; }
+        .accent-bar { width: 46px; height: 4px; background: #0f766e; border-radius: 2px; margin-bottom: 14px; }
+        .inst-name { font-weight: 700; font-size: 10.5pt; color: #0f172a; }
+        .inst-sub { font-size: 10pt; color: #475569; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 18px 0; }
+        .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0f766e; margin-bottom: 6px; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 28pt; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; line-height: 1.1; margin-bottom: 8px; }
+        .subtitle { font-size: 13pt; color: #475569; line-height: 1.45; margin-bottom: 22px; }
+        .meta-label { font-size: 8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0f766e; margin-top: 10px; }
+        .meta-val { font-size: 11pt; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        h2 { font-family: 'Outfit', sans-serif; font-size: 13.5pt; font-weight: 700; color: #0f172a; margin: 18px 0 8px 0; }
+        p { margin-bottom: 11px; text-align: justify; }
+        .link-label { font-weight: 700; font-size: 9.5pt; color: #0f172a; margin-top: 8px; }
+        .link-url { font-size: 9.5pt; color: #0f766e; text-decoration: none; }
+        .link-url:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="no-print-banner">
-        <span><strong>INF0411 (UFG):</strong> Clique no botão ao lado para salvar em PDF (Ctrl+P &rarr; Salvar como PDF).</span>
+        <span><strong>INF0411 (UFG):</strong> Clique no botão ao lado para salvar em PDF.</span>
         <button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button>
     </div>
+    <div class="page">
+        <div class="accent-bar"></div>
+        <div class="inst-name">UNIVERSIDADE FEDERAL DE GOIÁS (UFG)</div>
+        <div class="inst-sub">Instituto de Informática (INF)</div>
+        <div class="inst-sub">Especialização em Sistemas e Agentes Inteligentes</div>
+        <hr />
+        <div class="kicker">Entrega de Trabalho Acadêmico</div>
+        <h1>DiegoClaw Web Portal</h1>
+        <p class="subtitle">Plataforma web em Django para consumo de modelos treinados de IA, busca semântica RAG-Fusion e voz bidirecional</p>
 
-    <div class="container">
-        <header class="inst-header">
-            <div class="inst-title">
-                <h2>Universidade Federal de Goiás (UFG) — INF</h2>
-                <h3>Especialização em Sistemas e Agentes Inteligentes (Turma 2026.2)</h3>
-                <p>Disciplina: INF0411 — Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA</p>
-            </div>
-            <span class="tag-t4">INF0411 · Django</span>
-        </header>
+        <div class="meta-label">Aluno</div>
+        <div class="meta-val">Diego William Pereira dos Santos</div>
 
-        <section class="project-hero">
-            <h1>DiegoClaw Web Portal — Integração Django</h1>
-            <p>Evolução incremental do projeto DiegoClaw (ePrompt &rarr; Django) rumo ao Projeto Aplicado (PA)</p>
-        </section>
+        <div class="meta-label">Disciplina</div>
+        <div class="meta-val">INF0411 — Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA</div>
 
-        <section class="meta-grid">
-            <div class="meta-item"><strong>Discente:</strong> Diego William Pereira dos Santos</div>
-            <div class="meta-item"><strong>Matrícula:</strong> 2026202629</div>
-            <div class="meta-item"><strong>Prazo Oficial (SIGAA):</strong> 31/01/2027 às 23h59</div>
-            <div class="meta-item"><strong>Repositório:</strong> https://github.com/diegowilliam38/diegoclaw</div>
-        </section>
-
-        <h2 class="section-title">1. Resumo Executivo e Estratégia Incremental</h2>
+        <hr />
+        <h2>Descrição do projeto</h2>
         <p>
-            Seguindo a trilha incremental da pós-graduação, este trabalho acopla uma camada Web em <strong>Django 5.2</strong>
-            (<code>web/</code>) ao ecossistema <strong>DiegoClaw</strong> — desenvolvido originalmente na disciplina
-            <code>EPROMPT</code> — para consumir modelos treinados de Inteligência Artificial diretamente pelo navegador.
+            O DiegoClaw Web Portal é uma plataforma web corporativa construída com Django para operacionalizar o consumo
+            de múltiplos modelos treinados de Inteligência Artificial via navegador, dando continuidade incremental ao
+            ecossistema DiegoClaw iniciado na disciplina de Engenharia de Prompts. A aplicação integra OpenAI GPT-4o-mini
+            com fallback automático para DeepSeek, embeddings text-embedding-3-small sobre ChromaDB (25.545 chunks de 93 obras
+            técnicas em modo RAG-Fusion com explicabilidade de trechos), além de voz bidirecional com OpenAI Whisper-1 (STT)
+            e Microsoft Edge-TTS.
         </p>
-        <ul>
-            <li><strong>LLMs:</strong> OpenAI <code>gpt-4o-mini</code> (primário) com fallback automático para <code>deepseek-chat</code>.</li>
-            <li><strong>Embeddings &amp; RAG:</strong> <code>text-embedding-3-small</code> + ChromaDB (<code>diegoclaw_knowledge</code>, <strong>25.545 chunks</strong> de 93 obras).</li>
-            <li><strong>Voz Bidirecional:</strong> OpenAI <code>whisper-1</code> (STT) e Microsoft <code>Edge-TTS</code> (<code>pt-BR-FranciscaNeural</code>) com fallback <code>tts-1</code>.</li>
-        </ul>
-
-        <h2 class="section-title">2. Arquitetura Técnica e Isolamento de Dados</h2>
-        <div class="callout">
-            <strong>Isolamento Zero-Risco (<code>BotDatabaseRouter</code>):</strong> o Django utiliza <code>data/django.sqlite</code>
-            (<code>default</code>) para autenticação, sessões e <code>WebQueryLog</code>, mantendo <code>data/db.sqlite</code>
-            (<code>bot_db</code>) em modo somente leitura via modelos não gerenciados (<code>BotConversation</code> e <code>BotMessage</code>).
-        </div>
         <p>
-            O serviço <code>web/core/services/rag_service.py</code> conecta ao ChromaDB via <code>HttpClient</code> (porta 8002)
-            com fallback transparente para <code>PersistentClient</code> utilizando caminho relativo (<code>os.path.relpath</code>)
-            para mitigar falhas de caminhos não-ASCII no leitor HNSW em Windows. Cada resposta classifica a cobertura em
-            <code>full</code> (&ge; 5 evidências), <code>partial</code> (1–4) ou <code>blind_spot</code> (0).
+            A solução conta com controle de acesso completo via autenticação nativa do Django (Login, Cadastro, Logout e
+            rotas protegidas com isolamento de histórico por usuário), observabilidade de tokens, latência e custo estimado,
+            ingestão dinâmica de documentos (.pdf, .txt e .docx), gestão ativa de lacunas de conhecimento (GAPS.md) e
+            leitura isolada do histórico do bot Telegram (SQLite via roteador dedicado). A stack tecnológica é composta por
+            Python 3.13, Django 5.2, SQLite, ChromaDB, OpenAI/DeepSeek, Edge-TTS e Docker Compose.
         </p>
 
-        <h2 class="section-title">3. Endpoints e Funcionalidades</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Rota</th>
-                    <th>Responsabilidade</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td><code>/</code></td><td>Dashboard com métricas (25.545 chunks, 8 skills, conversas Telegram e gaps)</td></tr>
-                <tr><td><code>/chat/</code></td><td>Chat consultivo com RAG Expert Mode, seletor de persona e síntese de voz</td></tr>
-                <tr><td><code>/chat/audio/</code></td><td>Upload de áudio transcrito via Whisper-1 e respondido via RAG + LLM</td></tr>
-                <tr><td><code>/chat/tts/&lt;id&gt;/</code></td><td>Geração sob demanda de áudio MP3 (Edge-TTS / OpenAI TTS)</td></tr>
-                <tr><td><code>/knowledge/</code></td><td>Upload de <code>.pdf</code>, <code>.txt</code> e <code>.docx</code> para o ChromaDB + leitura de <code>GAPS.md</code></td></tr>
-                <tr><td><code>/conversations/</code></td><td>Histórico somente leitura das conversas do Telegram (<code>data/db.sqlite</code>)</td></tr>
-                <tr><td><code>/admin/</code></td><td>Painel administrativo Django protegido por autenticação</td></tr>
-            </tbody>
-        </table>
+        <h2>Links de entrega</h2>
+        <div class="link-label">Repositório do projeto (GitHub)</div>
+        <a class="link-url" href="https://github.com/diegowilliam38/diegoclaw">https://github.com/diegowilliam38/diegoclaw</a>
 
-        <h2 class="section-title">4. Governança SDD e Validação</h2>
-        <ul>
-            <li><strong>ADRs:</strong> <code>ADR-008-django-web-portal.md</code> e <code>ADR-009-web-portal-rag-fusion-observability.md</code></li>
-            <li><strong>Stories &amp; Specs:</strong> <code>009-django-web-portal-*</code> e <code>010-web-portal-enhancements-*</code></li>
-            <li><strong>Testes Django (<code>python web/manage.py test core</code>):</strong> 15/15 testes aprovados (RAG-Fusion, tokens/custo, memória multi-turno, gaps e voz STT/TTS).</li>
-            <li><strong>Regressão TypeScript (<code>npm run type-check</code>):</strong> 0 erros no core do bot Telegram.</li>
-        </ul>
-
-        <footer class="doc-footer">
-            <span>DiegoClaw Web Portal — Pós-Graduação UFG (INF0411)</span>
-            <span>Prazo: 31/01/2027 · Commit: main</span>
-        </footer>
+        <div class="link-label">Apresentação do módulo Django (MIRA)</div>
+        <div class="link-url">academic-submission-ufg/inf0411-django/slides/index.html</div>
     </div>
 </body>
 </html>

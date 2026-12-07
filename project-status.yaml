@@ -142,6 +142,12 @@ decisions:
     status: accepted
     date: "2026-12-02"
 
+  - id: ADR-010
+    title: Autenticação de Usuários, UI Editorial Corporativa e Docker Compose
+    file: docs/ADR/ADR-010-web-auth-editorial-ui-docker.md
+    status: accepted
+    date: "2026-12-07"
+
 stories:
   - id: STORY-006
     title: Cognitive Orchestration Enhancement & Persona Enrichment
@@ -171,6 +177,12 @@ stories:
     title: Web Portal Enhancements (RAG-Fusion, Tokens, Multi-Turn & Gaps)
     file: .agent/stories/010-web-portal-enhancements-story.md
     spec: .agent/stories/010-web-portal-enhancements-spec.md
+    status: completed
+
+  - id: STORY-011
+    title: Web Authentication, Editorial UI & Docker Compose
+    file: .agent/stories/011-web-auth-and-editorial-ui-story.md
+    spec: .agent/stories/011-web-auth-and-editorial-ui-spec.md
     status: completed
 
 sessions:
