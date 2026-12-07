@@ -103,16 +103,73 @@
             background-size: 300% 100%;
             animation: mira-shimmer 3s linear infinite;
             z-index: 9999;
+            transition: width 0.15s ease-out;
+            box-shadow: 0 0 12px rgba(255, 144, 77, 0.5);
         }
         @keyframes mira-shimmer {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 100% 50%; }
+            0% { background-position: -300% center; }
+            100% { background-position: 300% center; }
+        }
+        .nav-dot { transition: all 0.3s ease; }
+        .nav-dot.active {
+            transform: scale(1.6);
+            background-color: var(--mira-primary);
+            box-shadow: 0 0 12px var(--mira-primary);
+        }
+        .code-box {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(5, 7, 12, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+        }
+        .code-cursor {
+            display: inline-block;
+            width: 8px; height: 16px;
+            background: var(--mira-primary);
+            vertical-align: middle;
+            animation: blink 1s steps(1) infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        #mira-next {
+            position: fixed;
+            bottom: 28px; right: 28px;
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: var(--mira-primary);
+            color: #05050a;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: none; z-index: 9990;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 6px 25px rgba(255, 144, 77, 0.4);
+        }
+        #mira-next:hover {
+            transform: translateY(-3px) scale(1.12);
+            box-shadow: 0 10px 30px rgba(255, 144, 77, 0.6);
         }
         #telestrator-canvas {
-            position: fixed; inset: 0;
-            pointer-events: none; z-index: 9990;
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 9980; pointer-events: none;
         }
         #telestrator-canvas.active { pointer-events: auto; cursor: crosshair; }
+        .telestrator-bar {
+            position: fixed;
+            bottom: 28px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 9995;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 16px;
+            background: rgba(18, 22, 34, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 255, 162, 0.35)); }
+            50% { filter: drop-shadow(0 0 18px rgba(0, 255, 162, 0.75)); }
+        }
+        .pulse-svg { animation: pulseGlow 2.8s ease-in-out infinite; }
     </style>
 </head>
 <body>
@@ -120,159 +177,199 @@
     <svg id="particles-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0"></svg>
     <canvas id="telestrator-canvas"></canvas>
 
-    <!-- Floating Controls -->
-    <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2 glass-card px-3 py-2 rounded-full">
-        <button id="btn-draw" title="Telestrator (Desenhar)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="pen-tool" class="w-4 h-4"></i></button>
-        <button id="btn-clear" title="Limpar Desenho" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="eraser" class="w-4 h-4"></i></button>
-        <button id="btn-fullscreen" title="Tela Cheia (F11)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="maximize" class="w-4 h-4"></i></button>
-        <span id="slide-counter" class="text-xs font-mono text-miraOrange px-2">1 / 6</span>
+    <!-- Right-side Navigation Dots (EPROMPT MIRA Standard) -->
+    <div id="nav-dots" class="fixed right-6 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-3">
+        <button data-target="slide-1" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30 active" title="1. Capa"></button>
+        <button data-target="slide-2" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="2. Estratégia Incremental"></button>
+        <button data-target="slide-3" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="3. Consumo Multimodal"></button>
+        <button data-target="slide-4" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="4. Arquitetura & Segurança"></button>
+        <button data-target="slide-5" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="5. RAG-Fusion & Código"></button>
+        <button data-target="slide-6" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="6. Live Demo Roteiro"></button>
+        <button data-target="slide-7" class="nav-dot w-2.5 h-2.5 rounded-full bg-white/30" title="7. Qualidade SDD & Docker"></button>
     </div>
 
+    <!-- Centered Telestrator Bar -->
+    <div class="telestrator-bar">
+        <button id="btn-draw" title="Mira Telestrator (Desenhar)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="pen-tool" class="w-4 h-4"></i></button>
+        <button id="btn-clear" title="Limpar Desenho" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="eraser" class="w-4 h-4"></i></button>
+        <div class="h-4 w-px bg-white/15"></div>
+        <button id="btn-fullscreen" title="Tela Cheia (F11)" class="p-2 rounded-full hover:bg-white/10 text-slate-300 transition"><i data-lucide="maximize" class="w-4 h-4"></i></button>
+        <span id="slide-counter" class="text-xs font-mono text-miraOrange px-2 font-semibold">1 / 7</span>
+    </div>
+
+    <!-- Floating Next Slide Button -->
+    <button id="mira-next" title="Próximo Slide (Seta Direita / Espaço)">
+        <i data-lucide="arrow-down" class="w-5 h-5"></i>
+    </button>
+
     <!-- SLIDE 1: CAPA -->
-    <section class="slide" data-slide="1">
+    <section id="slide-1" class="slide">
         <div class="max-w-5xl w-full glass-card p-10 md:p-14 relative z-10" data-aos="fade-up">
             <div class="flex flex-wrap items-center gap-3 mb-6">
                 <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraOrange/15 text-miraOrange border border-miraOrange/30">UFG · INF · Pós-Graduação 2026.2</span>
-                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraCyan/15 text-miraCyan border border-miraCyan/30">INF0411 · Django Web</span>
-                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraBlue/15 text-miraBlue border border-miraBlue/30">Prazo: 31/01/2027</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraCyan/15 text-miraCyan border border-miraCyan/30">INF0411 · Django 5.2</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-miraBlue/15 text-miraBlue border border-miraBlue/30">Prof. Ronaldo Martins da Costa</span>
             </div>
-            <h1 class="font-display text-4xl md:text-6xl font-black tracking-tight mb-4 text-gradient-orange">
+            <h1 class="font-display text-5xl md:text-7xl font-black tracking-tight mb-5 text-gradient-orange">
                 DiegoClaw Web Portal
             </h1>
-            <p class="text-xl md:text-2xl text-slate-300 font-light mb-8">
-                Framework de Desenvolvimento Web (<span class="text-miraCyan font-semibold">Django 5.2</span>) para Consumo de Modelos Treinados de Inteligência Artificial
+            <p class="text-xl md:text-2xl text-slate-300 font-light mb-8 max-w-3xl">
+                Plataforma Web corporativa em <span class="text-miraCyan font-semibold">Django</span> para consumo de modelos treinados de IA, RAG-Fusion e voz neural bidirecional.
             </p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-white/10 text-sm">
-                <div><span class="text-slate-400 block">Discente</span><strong class="text-white">Diego William Pereira dos Santos</strong></div>
-                <div><span class="text-slate-400 block">Estratégia</span><strong class="text-miraOrange">Incremental (ePrompt &rarr; Django &rarr; PA)</strong></div>
-                <div><span class="text-slate-400 block">Repositório</span><strong class="text-miraBlue font-mono">diegowilliam38/diegoclaw</strong></div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-6 border-t border-white/10 text-sm">
+                <div><span class="text-slate-400 block text-xs">Discente</span><strong class="text-white">Diego William P. dos Santos</strong></div>
+                <div><span class="text-slate-400 block text-xs">Base Vetorial</span><strong class="text-miraCyan font-mono">25.545 chunks / 93 livros</strong></div>
+                <div><span class="text-slate-400 block text-xs">Testes Django</span><strong class="text-miraOrange font-mono">18 / 18 OK</strong></div>
+                <div><span class="text-slate-400 block text-xs">Prazo SIGAA</span><strong class="text-miraBlue font-mono">31/01/2027</strong></div>
             </div>
         </div>
     </section>
 
     <!-- SLIDE 2: ESTRATÉGIA INCREMENTAL -->
-    <section class="slide" data-slide="2">
+    <section id="slide-2" class="slide">
         <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
-            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">01 · Visão Evolutiva</span>
-            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-orange">
-                Do Bot Telegram ao Portal Web Multi-Modelo
+            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">01 · Trilha Incremental até o Projeto Aplicado</span>
+            <h2 class="font-display text-3xl md:text-5xl font-extrabold mt-2 mb-8 text-gradient-orange">
+                Construção Contínua Disciplina a Disciplina
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-miraOrange font-mono text-xs mb-2">DISCIPLINA 1 · EPROMPT</div>
-                    <h3 class="font-display font-bold text-lg mb-2">Core DiegoClaw</h3>
-                    <p class="text-sm text-slate-300">AgentLoop, RAG Expert Mode, ChromaDB (25.545 chunks), 8 Skills e Bot Telegram.</p>
+                    <div class="text-miraOrange font-mono text-xs mb-2">MÓDULO 1 · EPROMPT (ENTREGUE)</div>
+                    <h3 class="font-display font-bold text-xl mb-2">Núcleo DiegoClaw</h3>
+                    <p class="text-sm text-slate-300">AgentLoop (ReAct), 8 Personas (<code>.agents/skills/</code>), ChromaDB (93 obras) e Bot Telegram.</p>
                 </div>
-                <div class="p-6 rounded-2xl bg-miraCyan/10 border border-miraCyan/40">
-                    <div class="text-miraCyan font-mono text-xs mb-2">DISCIPLINA 2 · INF0411 (ATUAL)</div>
-                    <h3 class="font-display font-bold text-lg mb-2">Portal Web Django</h3>
-                    <p class="text-sm text-slate-200">Interface Web para consumo de LLM, Embeddings, Whisper STT, Edge-TTS e Observabilidade.</p>
+                <div class="p-6 rounded-2xl bg-miraCyan/10 border border-miraCyan/40 pulse-svg">
+                    <div class="text-miraCyan font-mono text-xs mb-2">MÓDULO 2 · INF0411 (ATUAL)</div>
+                    <h3 class="font-display font-bold text-xl mb-2">Portal Web Django</h3>
+                    <p class="text-sm text-slate-200">Autenticação, UI editorial corporativa, RAG-Fusion com trechos, Voz STT/TTS, Tokens e Docker.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-miraBlue font-mono text-xs mb-2">PRÓXIMAS · API &rarr; PA</div>
-                    <h3 class="font-display font-bold text-lg mb-2">Projeto Aplicado</h3>
-                    <p class="text-sm text-slate-300">Exposição de APIs, Agentes Multiagentes e Fine-Tuning convergindo no TCC final.</p>
+                    <div class="text-miraBlue font-mono text-xs mb-2">PRÓXIMOS · API &rarr; PA</div>
+                    <h3 class="font-display font-bold text-xl mb-2">Projeto Aplicado (TCC)</h3>
+                    <p class="text-sm text-slate-300">Exposição de APIs REST, Multiagentes e Fine-Tuning acoplados sobre a mesma base.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SLIDE 3: MODELOS DE IA CONSUMIDOS -->
-    <section class="slide" data-slide="3">
+    <!-- SLIDE 3: CONSUMO DE MODELOS TREINADOS -->
+    <section id="slide-3" class="slide">
         <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
-            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">02 · Consumo de Modelos Treinados</span>
-            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-cyan">
-                Pipeline Multimodal no Django
+            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">02 · Pipeline Multimodal de IA</span>
+            <h2 class="font-display text-3xl md:text-5xl font-extrabold mt-2 mb-8 text-gradient-cyan">
+                4 Modelos Treinados Orquestrados pelo Django
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5"></i> Inferência LLM + Fallback</h3>
-                    <p class="text-sm text-slate-300"><code>gpt-4o-mini</code> (primário) com fallback automático para <code>deepseek-chat</code> e injeção dinâmica de personas de <code>.agents/skills/</code>.</p>
+                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5"></i> LLM Primário + Fallback</h3>
+                    <p class="text-sm text-slate-300">Inferência em <code>gpt-4o-mini</code> com fallback automático para <code>deepseek-chat</code>, memória multi-turno da sessão e cálculo de custo USD.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-miraCyan mb-2 flex items-center gap-2"><i data-lucide="database" class="w-5 h-5"></i> Embeddings &amp; RAG Expert Mode</h3>
-                    <p class="text-sm text-slate-300"><code>text-embedding-3-small</code> + cache local consultando <strong>25.545 chunks</strong> (93 livros) com classificação <code>full</code>, <code>partial</code> e <code>blind_spot</code>.</p>
+                    <h3 class="font-bold text-miraCyan mb-2 flex items-center gap-2"><i data-lucide="database" class="w-5 h-5"></i> Embeddings + RAG-Fusion</h3>
+                    <p class="text-sm text-slate-300"><code>text-embedding-3-small</code> com cache local, expansão em 3 variações e deduplicação sobre <strong>25.545 chunks</strong>.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-miraBlue mb-2 flex items-center gap-2"><i data-lucide="mic" class="w-5 h-5"></i> Speech-to-Text (STT)</h3>
-                    <p class="text-sm text-slate-300">Upload de áudio no navegador transcrito em tempo real via OpenAI <code>whisper-1</code> em português (<code>/chat/audio/</code>).</p>
+                    <h3 class="font-bold text-miraBlue mb-2 flex items-center gap-2"><i data-lucide="mic" class="w-5 h-5"></i> Speech-to-Text (Whisper-1)</h3>
+                    <p class="text-sm text-slate-300">Gravação direta pelo microfone do navegador (<code>MediaRecorder API</code>) ou upload de áudio transcrito em pt-BR.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="volume-2" class="w-5 h-5"></i> Text-to-Speech (TTS)</h3>
-                    <p class="text-sm text-slate-300">Síntese neural MP3 via Microsoft <code>Edge-TTS</code> (<code>pt-BR-FranciscaNeural</code>) com fallback para OpenAI <code>tts-1</code>.</p>
+                    <h3 class="font-bold text-miraOrange mb-2 flex items-center gap-2"><i data-lucide="volume-2" class="w-5 h-5"></i> Text-to-Speech (Edge-TTS)</h3>
+                    <p class="text-sm text-slate-300">Síntese neural MP3 em <code>pt-BR-FranciscaNeural</code> com fallback automático para OpenAI <code>tts-1</code>.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SLIDE 4: ARQUITETURA & ISOLAMENTO -->
-    <section class="slide" data-slide="4">
+    <!-- SLIDE 4: ARQUITETURA & SEGURANÇA -->
+    <section id="slide-4" class="slide">
         <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
-            <span class="text-xs font-mono uppercase tracking-widest text-miraBlue">03 · Engenharia de Software</span>
-            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-blue">
-                Isolamento de Bancos &amp; Resiliência Windows
+            <span class="text-xs font-mono uppercase tracking-widest text-miraBlue">03 · Arquitetura &amp; Segurança</span>
+            <h2 class="font-display text-3xl md:text-5xl font-extrabold mt-2 mb-6 text-gradient-blue">
+                Autenticação, Isolamento &amp; Resiliência
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-white text-base mb-2">Autenticação &amp; BotDatabaseRouter</h3>
+                    <h3 class="font-bold text-white text-base mb-3 flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-miraCyan"></i> Controle de Acesso Real</h3>
                     <ul class="space-y-2 text-slate-300">
-                        <li>• Login, Cadastro, Logout e <code>@login_required</code> em todas as rotas</li>
-                        <li>• <code>default</code> &rarr; <code>data/django.sqlite</code> (Auth, Admin, <code>WebQueryLog.user</code>)</li>
-                        <li>• <code>bot_db</code> &rarr; <code>data/db.sqlite</code> (<code>BotConversation</code>, <code>BotMessage</code> read-only)</li>
+                        <li>• Rotas <code>/login/</code>, <code>/register/</code> e <code>/logout/</code> dedicadas</li>
+                        <li>• <code>@login_required</code> protegendo todo o portal operacional</li>
+                        <li>• <code>WebQueryLog.user</code> isola histórico e áudios por usuário</li>
+                        <li>• Separação: usuário comum vs superusuário no <code>/admin/</code></li>
                     </ul>
                 </div>
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-white text-base mb-2">RAG-Fusion, Observabilidade &amp; Docker</h3>
+                    <h3 class="font-bold text-white text-base mb-3 flex items-center gap-2"><i data-lucide="git-branch" class="w-4 h-4 text-miraOrange"></i> Isolamento de Bancos</h3>
                     <ul class="space-y-2 text-slate-300">
-                        <li>• Expansão em 3 variações + deduplicação + trechos citados</li>
-                        <li>• Tokens, custo USD e memória multi-turno por sessão</li>
-                        <li>• <code>Dockerfile</code> + <code>docker-compose.yml</code> e caminho relativo Windows</li>
+                        <li>• <code>default</code> &rarr; <code>data/django.sqlite</code> (Auth, Admin, Logs)</li>
+                        <li>• <code>bot_db</code> &rarr; <code>data/db.sqlite</code> (Telegram read-only)</li>
+                        <li>• <code>BotDatabaseRouter</code> bloqueia migrações em <code>bot_db</code></li>
+                        <li>• ChromaDB resiliente: <code>HttpClient</code> &rarr; <code>PersistentClient</code></li>
                     </ul>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SLIDE 5: ROTAS E DEMO -->
-    <section class="slide" data-slide="5">
+    <!-- SLIDE 5: CÓDIGO REAL (RAG-FUSION & ROUTER) -->
+    <section id="slide-5" class="slide">
         <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
-            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">04 · Interface Web</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">04 · Sob o Capô</span>
             <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-orange">
-                Rotas do Portal Django
+                RAG-Fusion + Fallback + Isolamento
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-sm">
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/login/ • /register/</span> — Autenticação + Isolamento por Usuário</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/</span> — Dashboard (25.545 chunks, 8 personas, Chart.js, Tokens/Custo)</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/ • /chat/audio/</span> — RAG-Fusion + Memória + Whisper/Edge-TTS</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/knowledge/</span> — Upload (.pdf/.txt/.docx) + Resolução de GAPS.md</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/conversations/</span> — Histórico Telegram (read-only)</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/admin/</span> — Django Admin autenticado (Grupos &amp; Auditoria)</div>
+            <div class="code-box p-6 text-xs md:text-sm text-slate-200 overflow-x-auto leading-relaxed">
+<pre><code><span class="text-miraCyan">def</span> <span class="text-miraOrange">ask_diegoclaw</span>(question: str, skill_name: str, history: list | None = None):
+    rag = <span class="text-miraBlue">search_knowledge_fusion</span>(question, n_results=8)  <span class="text-slate-500"># 3 variações + dedup</span>
+    messages = [{<span class="text-miraCyan">'role'</span>: <span class="text-miraCyan">'system'</span>, <span class="text-miraCyan">'content'</span>: persona + rag_evidences}]
+    <span class="text-miraCyan">for</span> turn <span class="text-miraCyan">in</span> (history <span class="text-miraCyan">or</span> [])[-4:]:
+        messages.extend([user_turn, assistant_turn])
+
+    answer, model, pt, ct = <span class="text-miraBlue">_call_llm</span>(messages)      <span class="text-slate-500"># OpenAI -> DeepSeek</span>
+    <span class="text-miraCyan">return</span> {<span class="text-miraCyan">'answer'</span>: answer, <span class="text-miraCyan">'coverage'</span>: rag[<span class="text-miraCyan">'coverage'</span>], <span class="text-miraCyan">'cost'</span>: estimate_cost(model, pt, ct)} <span class="code-cursor"></span></code></pre>
             </div>
         </div>
     </section>
 
-    <!-- SLIDE 6: GOVERNANÇA SDD & TESTES -->
-    <section class="slide" data-slide="6">
-        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10 text-center" data-aos="fade-up">
-            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">05 · Qualidade &amp; Entrega</span>
-            <h2 class="font-display text-3xl md:text-5xl font-black mt-2 mb-6 text-gradient-cyan">
-                SDD + Testes Automatizados
+    <!-- SLIDE 6: ROTEIRO LIVE DEMO -->
+    <section id="slide-6" class="slide">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-12 relative z-10" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraCyan">05 · Demonstração ao Vivo</span>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold mt-2 mb-6 text-gradient-cyan">
+                Fluxo Completo no Navegador (<span class="font-mono">127.0.0.1:8888</span>)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraOrange font-mono font-bold">1. /login/</span><p class="text-slate-300 mt-1">Bloqueio de anônimos e login como <code>diegoclaw1985</code>.</p></div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan font-mono font-bold">2. / (Dashboard)</span><p class="text-slate-300 mt-1">25.545 chunks, 8 personas, gráfico Chart.js, tokens e custo.</p></div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraBlue font-mono font-bold">3. /chat/</span><p class="text-slate-300 mt-1">Markdown, trechos RAG-Fusion, memória multi-turno e MP3 Edge-TTS.</p></div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraOrange font-mono font-bold">4. /knowledge/</span><p class="text-slate-300 mt-1">Ingestão (.pdf/.txt/.docx) e resolução ativa de <code>GAPS.md</code>.</p></div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan font-mono font-bold">5. /conversations/</span><p class="text-slate-300 mt-1">Auditoria somente leitura das 180 mensagens do Telegram.</p></div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraBlue font-mono font-bold">6. /admin/</span><p class="text-slate-300 mt-1">Usuário comum bloqueado; superusuário acessa Grupos e Logs.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 7: QUALIDADE SDD & DOCKER -->
+    <section id="slide-7" class="slide">
+        <div class="max-w-5xl w-full glass-card p-10 md:p-14 relative z-10 text-center" data-aos="fade-up">
+            <span class="text-xs font-mono uppercase tracking-widest text-miraOrange">06 · Engenharia &amp; Entrega</span>
+            <h2 class="font-display text-4xl md:text-6xl font-black mt-2 mb-8 text-gradient-orange">
+                Pronto para Produção &amp; Avaliação
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-left mb-8">
-                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-2xl font-display font-bold text-miraOrange">ADR-008..010</div>
-                    <p class="text-xs text-slate-300 mt-1">Decisões arquiteturais + Stories 009, 010 e 011 registradas</p>
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-3xl font-display font-bold text-miraOrange">ADR 008–010</div>
+                    <p class="text-xs text-slate-300 mt-2">Spec-Driven Development com Stories 009, 010 e 011 documentadas</p>
                 </div>
-                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-2xl font-display font-bold text-miraCyan">18 / 18 OK</div>
-                    <p class="text-xs text-slate-300 mt-1">Suite <code>manage.py test core</code> validando Auth, RAG-Fusion e Voz</p>
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-3xl font-display font-bold text-miraCyan">18 / 18 OK</div>
+                    <p class="text-xs text-slate-300 mt-2">Testes automatizados cobrindo Auth, Isolamento, RAG-Fusion e Voz</p>
                 </div>
-                <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-2xl font-display font-bold text-miraBlue">0 Erros</div>
-                    <p class="text-xs text-slate-300 mt-1">Regressão <code>tsc --noEmit</code> intacta no bot Telegram</p>
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="text-3xl font-display font-bold text-miraBlue">Docker</div>
+                    <p class="text-xs text-slate-300 mt-2"><code>Dockerfile</code> + <code>docker-compose.yml</code> e 0 erros no bot TypeScript</p>
                 </div>
             </div>
-            <p class="text-sm text-slate-400 font-mono">DiegoClaw Web Portal · INF0411 UFG · Prazo 31/01/2027</p>
+            <p class="text-sm text-slate-400 font-mono">DiegoClaw Web Portal · UFG INF0411 · github.com/diegowilliam38/diegoclaw</p>
         </div>
     </section>
 
@@ -281,8 +378,17 @@
         lucide.createIcons();
 
         const slides = Array.from(document.querySelectorAll('.slide'));
+        const dots = Array.from(document.querySelectorAll('.nav-dot'));
         const counter = document.getElementById('slide-counter');
         const progress = document.getElementById('mira-progress');
+
+        function getCurrentSlideIndex() {
+            let currentIdx = 0;
+            slides.forEach((s, idx) => {
+                if (s.getBoundingClientRect().top <= window.innerHeight * 0.45) currentIdx = idx;
+            });
+            return currentIdx;
+        }
 
         function updateProgress() {
             const scrollTop = window.scrollY;
@@ -290,27 +396,35 @@
             const pct = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
             progress.style.width = `${pct}%`;
 
-            let current = 1;
-            slides.forEach((s, idx) => {
-                const rect = s.getBoundingClientRect();
-                if (rect.top <= window.innerHeight * 0.45) current = idx + 1;
-            });
-            counter.textContent = `${current} / ${slides.length}`;
+            const current = getCurrentSlideIndex();
+            counter.textContent = `${current + 1} / ${slides.length}`;
+            dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
         }
+
         window.addEventListener('scroll', updateProgress);
         updateProgress();
 
-        document.addEventListener('keydown', (e) => {
-            let currentIdx = 0;
-            slides.forEach((s, idx) => {
-                if (s.getBoundingClientRect().top <= window.innerHeight * 0.45) currentIdx = idx;
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const target = document.getElementById(dot.dataset.target);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
             });
+        });
+
+        document.getElementById('mira-next').addEventListener('click', () => {
+            const idx = getCurrentSlideIndex();
+            const next = idx < slides.length - 1 ? idx + 1 : 0;
+            slides[next].scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const idx = getCurrentSlideIndex();
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
                 e.preventDefault();
-                slides[Math.min(currentIdx + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' });
+                slides[Math.min(idx + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' });
             } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
                 e.preventDefault();
-                slides[Math.max(currentIdx - 1, 0)].scrollIntoView({ behavior: 'smooth' });
+                slides[Math.max(idx - 1, 0)].scrollIntoView({ behavior: 'smooth' });
             }
         });
 
@@ -321,12 +435,12 @@
             const height = window.innerHeight;
             svg.attr('width', width).attr('height', height);
             const palette = ['#ff904d', '#00ffa2', '#38bdf8'];
-            const nodes = d3.range(36).map(i => ({
+            const nodes = d3.range(42).map(i => ({
                 x: Math.random() * width,
                 y: Math.random() * height,
                 vx: (Math.random() - 0.5) * 0.35,
                 vy: (Math.random() - 0.5) * 0.35,
-                radius: Math.random() * 2.2 + 1,
+                radius: Math.random() * 2.4 + 1,
                 color: palette[i % palette.length]
             }));
             const node = svg.append('g').selectAll('circle').data(nodes).join('circle')
@@ -350,12 +464,15 @@
             ctx.lineWidth = 3.5;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
+            ctx.shadowColor = 'rgba(255, 144, 77, 0.8)';
+            ctx.shadowBlur = 8;
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
         document.getElementById('btn-draw').addEventListener('click', () => {
             telestratorActive = !telestratorActive;
             canvas.classList.toggle('active', telestratorActive);
+            document.getElementById('btn-draw').classList.toggle('bg-miraOrange/20', telestratorActive);
         });
         document.getElementById('btn-clear').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
         document.getElementById('btn-fullscreen').addEventListener('click', () => {
