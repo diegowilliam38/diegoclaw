@@ -21,15 +21,29 @@ def _parse_frontmatter(content: str, fallback_slug: str) -> tuple[str, str, str]
         parts = content.split('---', 2)
         if len(parts) == 3:
             raw_meta, body = parts[1], parts[2].strip()
-            for line in raw_meta.splitlines():
-                if ':' in line:
+            lines = raw_meta.splitlines()
+            i = 0
+            while i < len(lines):
+                line = lines[i]
+                if ':' in line and not line.startswith((' ', '\t')):
                     key, val = line.split(':', 1)
                     key = key.strip().lower()
                     val = val.strip().strip('"').strip("'")
                     if key == 'name' and val:
                         name = val
-                    elif key == 'description' and val:
-                        description = val
+                    elif key == 'description':
+                        if val in {'>', '|', '>-', '|-'}:
+                            block_lines: list[str] = []
+                            i += 1
+                            while i < len(lines) and (lines[i].startswith((' ', '\t')) or not lines[i].strip()):
+                                if lines[i].strip():
+                                    block_lines.append(lines[i].strip())
+                                i += 1
+                            description = ' '.join(block_lines)
+                            continue
+                        elif val:
+                            description = val
+                i += 1
     return name, description, body
 
 
