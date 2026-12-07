@@ -100,9 +100,11 @@ Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteraç
 - **[ADR-006](docs/ADR/ADR-006-academic-submission-ufg.md):** Consolidação e Pacote de Submissão Acadêmica UFG
 - **[ADR-007](docs/ADR/ADR-007-voice-engine-resilience.md):** Resiliência da Engine de Voz (Edge-TTS v7 + OpenAI Fallback)
 - **[ADR-008](docs/ADR/ADR-008-django-web-portal.md):** Portal Web Django para Consumo de Modelos do DiegoClaw (`INF0411`)
+- **[ADR-009](docs/ADR/ADR-009-web-portal-rag-fusion-observability.md):** RAG-Fusion, Observabilidade de Tokens, Memória Multi-Turno e Gestão de Gaps
+- **[ADR-010](docs/ADR/ADR-010-web-auth-editorial-ui-docker.md):** Autenticação de Usuários, UI Editorial Corporativa e Docker Compose
 - **[Story-006](.agent/stories/006-cognitive-orchestration-enhancement-story.md):** Especificações da atualização cognitiva e RAG com OCR
 - **[Story-007](.agent/stories/007-academic-submission-ufg-story.md):** Especificações da submissão acadêmica UFG (`EPROMPT`)
-- **[Story-009](.agent/stories/009-django-web-portal-story.md):** Especificações do Portal Web Django (`INF0411`)
+- **[Story-009](.agent/stories/009-django-web-portal-story.md), [Story-010](.agent/stories/010-web-portal-enhancements-story.md) e [Story-011](.agent/stories/011-web-auth-and-editorial-ui-story.md):** Especificações do Portal Web Django (`INF0411`)
 
 ### 🎓 Submissões Acadêmicas — Pós-Graduação UFG
 1. **EPROMPT (Prof. Sandeco Macedo — Prazo 17/11/2026):** Enviado no prazo, aguardando nota — **[Pacote EPROMPT](academic-submission-ufg/eprompt/)**:
@@ -110,8 +112,8 @@ Este projeto adota o padrão **Spec-Driven Development (SDD)**. Nenhuma alteraç
   - [Monografia Técnica e Didática](academic-submission-ufg/eprompt/ARTIGO_TECNICO_PROJETO.md) (Do Vibe Coding ao SDD)
   - [Roteiro do Vídeo (5 a 7 min)](academic-submission-ufg/eprompt/ROTEIRO_GRAVACAO_VIDEO.md)
   - [Apresentação Interativa MIRA](academic-submission-ufg/eprompt/slides/index.html) (HTML5/CSS3)
-2. **INF0411 — Framework Web / Django (Prazo 31/01/2027):** Pronto para envio — **[Pacote INF0411](academic-submission-ufg/inf0411-django/)**:
-  - [Documento de Entrega INF0411](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.md), [PDF Oficial](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.pdf) e [Apresentação MIRA](academic-submission-ufg/inf0411-django/slides/index.html)
+2. **INF0411 — Framework Web / Django (Prazo 31/01/2027):** Pronto para gravação/envio — **[Pacote INF0411](academic-submission-ufg/inf0411-django/)**:
+  - [Documento de Entrega INF0411](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.md), [PDF Oficial](academic-submission-ufg/inf0411-django/DOCUMENTO_ENTREGA_INF0411.pdf), [Roteiro do Vídeo (OBS)](academic-submission-ufg/inf0411-django/ROTEIRO_GRAVACAO_VIDEO_INF0411.md) e [Apresentação MIRA](academic-submission-ufg/inf0411-django/slides/index.html)
 
 ---
 **Projeto desenvolvido no ecossistema AIOS-WORKSPACE sob a GLOBAL RULES V5.13.**

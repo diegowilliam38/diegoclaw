@@ -214,19 +214,19 @@
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-white text-base mb-2">BotDatabaseRouter</h3>
+                    <h3 class="font-bold text-white text-base mb-2">Autenticação &amp; BotDatabaseRouter</h3>
                     <ul class="space-y-2 text-slate-300">
-                        <li>• <code>default</code> &rarr; <code>data/django.sqlite</code> (Auth, Admin, <code>WebQueryLog</code>)</li>
-                        <li>• <code>bot_db</code> &rarr; <code>data/db.sqlite</code> (<code>BotConversation</code>, <code>BotMessage</code>)</li>
-                        <li>• Migrações bloqueadas em <code>bot_db</code> (zero conflito com o bot Telegram)</li>
+                        <li>• Login, Cadastro, Logout e <code>@login_required</code> em todas as rotas</li>
+                        <li>• <code>default</code> &rarr; <code>data/django.sqlite</code> (Auth, Admin, <code>WebQueryLog.user</code>)</li>
+                        <li>• <code>bot_db</code> &rarr; <code>data/db.sqlite</code> (<code>BotConversation</code>, <code>BotMessage</code> read-only)</li>
                     </ul>
                 </div>
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <h3 class="font-bold text-white text-base mb-2">ChromaDB Resiliente</h3>
+                    <h3 class="font-bold text-white text-base mb-2">RAG-Fusion, Observabilidade &amp; Docker</h3>
                     <ul class="space-y-2 text-slate-300">
-                        <li>• Tenta <code>HttpClient(localhost:8002)</code> primeiro</li>
-                        <li>• Fallback transparente para <code>PersistentClient</code> local</li>
-                        <li>• Caminho relativo via <code>os.path.relpath</code> evita erro HNSW em caminhos Windows com acento</li>
+                        <li>• Expansão em 3 variações + deduplicação + trechos citados</li>
+                        <li>• Tokens, custo USD e memória multi-turno por sessão</li>
+                        <li>• <code>Dockerfile</code> + <code>docker-compose.yml</code> e caminho relativo Windows</li>
                     </ul>
                 </div>
             </div>
@@ -241,12 +241,12 @@
                 Rotas do Portal Django
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-sm">
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/</span> — Dashboard (25.545 chunks, 8 skills, 180 msgs)</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/</span> — Chat RAG Expert Mode + Persona + MP3</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/audio/</span> — Entrada por Voz (Whisper-1)</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/knowledge/</span> — Upload (.pdf/.txt/.docx) + GAPS.md</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/login/ • /register/</span> — Autenticação + Isolamento por Usuário</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/</span> — Dashboard (25.545 chunks, 8 personas, Chart.js, Tokens/Custo)</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/chat/ • /chat/audio/</span> — RAG-Fusion + Memória + Whisper/Edge-TTS</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/knowledge/</span> — Upload (.pdf/.txt/.docx) + Resolução de GAPS.md</div>
                 <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/conversations/</span> — Histórico Telegram (read-only)</div>
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/admin/</span> — Django Admin autenticado</div>
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10"><span class="text-miraCyan">/admin/</span> — Django Admin autenticado (Grupos &amp; Auditoria)</div>
             </div>
         </div>
     </section>
@@ -260,12 +260,12 @@
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-left mb-8">
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-2xl font-display font-bold text-miraOrange">ADR-008</div>
-                    <p class="text-xs text-slate-300 mt-1">Decisão arquitetural + Story-009 &amp; Spec-009 registradas</p>
+                    <div class="text-2xl font-display font-bold text-miraOrange">ADR-008..010</div>
+                    <p class="text-xs text-slate-300 mt-1">Decisões arquiteturais + Stories 009, 010 e 011 registradas</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="text-2xl font-display font-bold text-miraCyan">9 / 9 OK</div>
-                    <p class="text-xs text-slate-300 mt-1">Suite <code>manage.py test core</code> validando router, RAG e voz</p>
+                    <div class="text-2xl font-display font-bold text-miraCyan">18 / 18 OK</div>
+                    <p class="text-xs text-slate-300 mt-1">Suite <code>manage.py test core</code> validando Auth, RAG-Fusion e Voz</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
                     <div class="text-2xl font-display font-bold text-miraBlue">0 Erros</div>

@@ -10,6 +10,7 @@
 
 ## Arquivos desta Pasta
 - [`DOCUMENTO_ENTREGA_INF0411.md`](./DOCUMENTO_ENTREGA_INF0411.md) — Relatório técnico oficial da entrega `INF0411`.
-- [`gerar_pdf_inf0411.html`](./gerar_pdf_inf0411.html) — Template HTML com a identidade visual oficial (padrão ePrompt) para impressão/exportação em PDF.
+- [`gerar_pdf_inf0411.html`](./gerar_pdf_inf0411.html) — Template HTML no padrão editorial limpo para impressão/exportação em PDF.
 - [`DOCUMENTO_ENTREGA_INF0411.pdf`](./DOCUMENTO_ENTREGA_INF0411.pdf) — Documento PDF final pronto para submissão no SIGAA.
+- [`ROTEIRO_GRAVACAO_VIDEO_INF0411.md`](./ROTEIRO_GRAVACAO_VIDEO_INF0411.md) — Roteiro minuto a minuto para gravação no OBS Studio e upload no YouTube.
 - [`slides/index.html`](./slides/index.html) — Apresentação interativa no padrão **MIRA** (glassmorphism, partículas D3.js e Telestrator).

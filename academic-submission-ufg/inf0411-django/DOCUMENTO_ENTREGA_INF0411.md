@@ -49,7 +49,9 @@ Cada consulta classifica a cobertura vetorial em:
 
 ## 3. Governança (SDD & ADRs) e Verificação
 
-- **ADR-008 & ADR-009:** `docs/ADR/ADR-008-django-web-portal.md` e `ADR-009-web-portal-rag-fusion-observability.md`
-- **Stories & Specs:** `.agent/stories/009-django-web-portal-*` e `010-web-portal-enhancements-*`
-- **Testes Automatizados (`python web/manage.py test core`):** 15 testes unitários e de integração aprovados (router, RAG-Fusion, fallback DeepSeek, tokens/custo, memória multi-turno, resolução de gaps, views texto/STT/TTS).
+- **ADR-008, ADR-009 & ADR-010:** `docs/ADR/ADR-008-django-web-portal.md`, `ADR-009-web-portal-rag-fusion-observability.md` e `ADR-010-web-auth-editorial-ui-docker.md`
+- **Stories & Specs:** `.agent/stories/009-*`, `010-*` e `011-*`
+- **Testes Automatizados (`python web/manage.py test core`):** 18 testes unitários e de integração aprovados (autenticação, redirecionamento anônimo, isolamento por usuário, router, RAG-Fusion, fallback DeepSeek, tokens/custo, memória multi-turno, resolução de gaps e voz STT/TTS).
+- **Containerização:** `Dockerfile` e `docker-compose.yml` para execução reproduzível.
+- **Roteiro de Vídeo (OBS/YouTube):** `academic-submission-ufg/inf0411-django/ROTEIRO_GRAVACAO_VIDEO_INF0411.md`.
 - **Regressão TypeScript (`npm run type-check`):** 0 erros no core do bot Telegram.
