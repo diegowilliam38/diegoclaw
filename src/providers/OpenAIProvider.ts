@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
-import { Langfuse } from 'langfuse';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import { observability } from '../utils/observability';
 import {
   IProvider,
   ChatMessage,
@@ -39,17 +39,11 @@ function toOpenAIMessage(m: ChatMessage): ChatCompletionMessageParam {
 export class OpenAIProvider implements IProvider {
   private client: OpenAI;
   private model: string;
-  private langfuse?: Langfuse;
 
   constructor() {
     this.client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
     this.model = process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
-    
-    if (process.env.LANGFUSE_PUBLIC_KEY && process.env.LANGFUSE_SECRET_KEY) {
-      this.langfuse = new Langfuse();
-      console.log(`[OpenAIProvider] Observabilidade Langfuse Habilitada (ADR-009).`);
-    }
-    
+
     console.log(`[OpenAIProvider] Inicializado com modelo: ${this.model}`);
   }
 
@@ -68,42 +62,69 @@ export class OpenAIProvider implements IProvider {
       },
     }));
 
-    const generation = this.langfuse?.generation({
-      name: 'AgentLoop_Complete',
+    const startTime = new Date();
+    const startMs = Date.now();
+    const generation = observability.createGeneration({
+      name: 'llm-completion',
       model: this.model,
-      input: openaiMessages as any,
-    });
-
-    const response = await this.client.chat.completions.create({
-      model: this.model,
-      messages: openaiMessages,
-      ...(openaiTools?.length ? { tools: openaiTools } : {}),
-    });
-
-    const choice = response.choices[0];
-
-    generation?.end({
-      output: choice.message as any,
-      usage: {
-        promptTokens: response.usage?.prompt_tokens,
-        completionTokens: response.usage?.completion_tokens,
-        totalTokens: response.usage?.total_tokens,
+      input: openaiMessages,
+      startTime,
+      metadata: {
+        provider: 'openai',
+        toolsCount: openaiTools?.length ?? 0,
       },
     });
 
-    if (choice.message.tool_calls?.length) {
-      const toolCall = choice.message.tool_calls[0];
-      return {
-        type: 'tool_call',
-        toolName: toolCall.function.name,
-        toolArgs: JSON.parse(toolCall.function.arguments),
-        toolCallId: toolCall.id,
-      };
-    }
+    try {
+      const response = await this.client.chat.completions.create({
+        model: this.model,
+        messages: openaiMessages,
+        ...(openaiTools?.length ? { tools: openaiTools } : {}),
+      });
 
-    return {
-      type: 'text',
-      content: choice.message.content ?? '',
-    };
+      const choice = response.choices[0];
+      const latencyMs = Date.now() - startMs;
+
+      generation.end({
+        output: choice.message,
+        usage: response.usage
+          ? {
+              promptTokens: response.usage.prompt_tokens,
+              completionTokens: response.usage.completion_tokens,
+              totalTokens: response.usage.total_tokens,
+            }
+          : undefined,
+        metadata: {
+          provider: 'openai',
+          latencyMs,
+          finishReason: choice.finish_reason,
+        },
+      });
+
+      if (choice.message.tool_calls?.length) {
+        const toolCall = choice.message.tool_calls[0];
+        return {
+          type: 'tool_call',
+          toolName: toolCall.function.name,
+          toolArgs: JSON.parse(toolCall.function.arguments),
+          toolCallId: toolCall.id,
+        };
+      }
+
+      return {
+        type: 'text',
+        content: choice.message.content ?? '',
+      };
+    } catch (err: any) {
+      generation.end({
+        level: 'ERROR',
+        statusMessage: err?.message ?? String(err),
+        metadata: {
+          provider: 'openai',
+          latencyMs: Date.now() - startMs,
+        },
+      });
+      throw err;
+    }
   }
 }

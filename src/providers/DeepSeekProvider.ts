@@ -1,5 +1,6 @@
 import OpenAI from 'openai';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import { observability } from '../utils/observability';
 import {
   IProvider,
   ChatMessage,
@@ -62,27 +63,69 @@ export class DeepSeekProvider implements IProvider {
       },
     }));
 
-    const response = await this.client.chat.completions.create({
+    const startTime = new Date();
+    const startMs = Date.now();
+    const generation = observability.createGeneration({
+      name: 'llm-completion',
       model: this.model,
-      messages: openaiMessages,
-      ...(openaiTools?.length ? { tools: openaiTools } : {}),
+      input: openaiMessages,
+      startTime,
+      metadata: {
+        provider: 'deepseek',
+        toolsCount: openaiTools?.length ?? 0,
+      },
     });
 
-    const choice = response.choices[0];
+    try {
+      const response = await this.client.chat.completions.create({
+        model: this.model,
+        messages: openaiMessages,
+        ...(openaiTools?.length ? { tools: openaiTools } : {}),
+      });
 
-    if (choice.message.tool_calls?.length) {
-      const toolCall = choice.message.tool_calls[0];
+      const choice = response.choices[0];
+      const latencyMs = Date.now() - startMs;
+
+      generation.end({
+        output: choice.message,
+        usage: response.usage
+          ? {
+              promptTokens: response.usage.prompt_tokens,
+              completionTokens: response.usage.completion_tokens,
+              totalTokens: response.usage.total_tokens,
+            }
+          : undefined,
+        metadata: {
+          provider: 'deepseek',
+          latencyMs,
+          finishReason: choice.finish_reason,
+        },
+      });
+
+      if (choice.message.tool_calls?.length) {
+        const toolCall = choice.message.tool_calls[0];
+        return {
+          type: 'tool_call',
+          toolName: toolCall.function.name,
+          toolArgs: JSON.parse(toolCall.function.arguments),
+          toolCallId: toolCall.id,
+        };
+      }
+
       return {
-        type: 'tool_call',
-        toolName: toolCall.function.name,
-        toolArgs: JSON.parse(toolCall.function.arguments),
-        toolCallId: toolCall.id,
+        type: 'text',
+        content: choice.message.content ?? '',
       };
+    } catch (err: any) {
+      generation.end({
+        level: 'ERROR',
+        statusMessage: err?.message ?? String(err),
+        metadata: {
+          provider: 'deepseek',
+          latencyMs: Date.now() - startMs,
+        },
+      });
+      throw err;
     }
-
-    return {
-      type: 'text',
-      content: choice.message.content ?? '',
-    };
   }
 }
