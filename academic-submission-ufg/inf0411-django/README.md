@@ -13,4 +13,5 @@
 - [`gerar_pdf_inf0411.html`](./gerar_pdf_inf0411.html) — Template HTML no padrão editorial limpo para impressão/exportação em PDF.
 - [`DOCUMENTO_ENTREGA_INF0411.pdf`](./DOCUMENTO_ENTREGA_INF0411.pdf) — Documento PDF final pronto para submissão no SIGAA.
 - [`ROTEIRO_GRAVACAO_VIDEO_INF0411.md`](./ROTEIRO_GRAVACAO_VIDEO_INF0411.md) — Roteiro minuto a minuto para gravação no OBS Studio e upload no YouTube.
+- [`AUDIO_GUIA_APRESENTACAO_INF0411.mp3`](./AUDIO_GUIA_APRESENTACAO_INF0411.mp3) — Áudio-guia narrado (Edge-TTS `pt-BR-AntonioNeural`) resumindo o foco de cada bloco da apresentação.
 - [`slides/index.html`](./slides/index.html) — Apresentação interativa no padrão **MIRA** (glassmorphism, partículas D3.js e Telestrator).
