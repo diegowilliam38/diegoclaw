@@ -14,4 +14,5 @@
 - [`DOCUMENTO_ENTREGA_INF0411.pdf`](./DOCUMENTO_ENTREGA_INF0411.pdf) — Documento PDF final pronto para submissão no SIGAA.
 - [`ROTEIRO_GRAVACAO_VIDEO_INF0411.md`](./ROTEIRO_GRAVACAO_VIDEO_INF0411.md) — Roteiro minuto a minuto para gravação no OBS Studio e upload no YouTube.
 - [`AUDIO_GUIA_APRESENTACAO_INF0411.mp3`](./AUDIO_GUIA_APRESENTACAO_INF0411.mp3) — Áudio-guia narrado (Edge-TTS `pt-BR-AntonioNeural`) resumindo o foco de cada bloco da apresentação.
+- [`AUDIO_APRESENTACAO_DIEGO_INF0411.mp3`](./AUDIO_APRESENTACAO_DIEGO_INF0411.mp3) — Narração completa da apresentação em 1ª pessoa (fala pronta para acompanhar e apresentar).
 - [`slides/index.html`](./slides/index.html) — Apresentação interativa no padrão **MIRA** (glassmorphism, partículas D3.js e Telestrator).
